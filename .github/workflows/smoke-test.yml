@@ -13,7 +13,7 @@ jobs:
     steps:
       - name: Health check
         run: |
-          status=$(curl -s -o /dev/null -w "%{http_code}" https://dokd4w6bwden.cloudfront.net/health)
+          status=$(curl -s -o /dev/null -w "%{http_code}" https://dokd4w6bwden.cloudfront.net/api/categories)
           if [ "$status" -ne 200 ]; then
             echo "Health check failed with status $status"
             exit 1
