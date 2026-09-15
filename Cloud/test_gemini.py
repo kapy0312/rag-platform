@@ -1,6 +1,9 @@
+import os
 import httpx
+from dotenv import load_dotenv
+load_dotenv()
 
-API_KEY = "AIzaSyAj9E8Qs0mxAWItS0PDi4QyHm93KdD80I8"
+API_KEY = os.environ["GEMINI_API_KEY"]
 URL = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite:generateContent?key={API_KEY}"
 
 resp = httpx.post(URL, json={

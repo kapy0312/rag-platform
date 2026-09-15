@@ -9,3 +9,7 @@ backend/finetune/gguf_model_gguf/
 *.gguf
 *.safetensors
 document/
+.env
+create_category.json
+query.json
+test_event.json

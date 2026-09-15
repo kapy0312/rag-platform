@@ -1,0 +1,28 @@
+# 機密與本機專屬檔案——絕對不能進容器映像，容器之後會推上 ECR，
+# 任何有權限拉映像的人都能看到裡面被打包進去的檔案
+.env
+.env.*
+
+# 本機開發產物，Lambda 上用不到、也不該存在
+rag.db
+uploads/
+
+# Python 執行期產物
+__pycache__/
+**/__pycache__/
+*.pyc
+
+# 純本機測試用的腳本，不是 app 執行時需要的東西
+**/test_*.py
+
+# 評估相關（評估腳本、測試集、報表），跟正式服務無關，不用打包進去
+eval/
+
+# 版控與說明文件
+.git
+.gitignore
+*.md
+
+# Docker 自身設定檔不需要複製進自己
+Dockerfile
+.dockerignore

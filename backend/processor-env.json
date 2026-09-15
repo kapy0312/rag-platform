@@ -1,0 +1,7 @@
+{
+  "Variables": {
+    "RAG_ENV": "cloud",
+    "S3_BUCKET_NAME": "rag-platform-docs-158343035643",
+    "SECRETS_NAME": "rag-platform/processor-keys"
+  }
+}

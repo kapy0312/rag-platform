@@ -6,6 +6,8 @@
     python test_embedding.py
 """
 import asyncio
+from dotenv import load_dotenv
+load_dotenv()
 import embedding
 
 EXPECTED_DIM = 1024  # 跟 vector_store_cloud.py 裡的 VECTOR_DIM 要一致

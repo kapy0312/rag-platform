@@ -8,7 +8,9 @@
 """
 import asyncio
 import random
-import vector_store_cloud as vector_store
+from dotenv import load_dotenv
+load_dotenv()
+import vector_store
 
 FAKE_VECTOR = [random.random() for _ in range(vector_store.VECTOR_DIM)]
 
@@ -51,7 +53,7 @@ async def main():
     print(f"刪除後（應為空清單）：{chunks_after}")
 
     if chunks_after == []:
-        print("\n>>> 全部通過，Qdrant Cloud 版 vector_store_cloud.py 邏輯正確 <<<")
+        print("\n>>> 全部通過，Qdrant Cloud 版 vector_store.py 邏輯正確 <<<")
     else:
         print("\n>>> 有異常，刪除沒有完全生效 <<<")
 

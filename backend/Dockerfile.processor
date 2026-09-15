@@ -1,0 +1,16 @@
+FROM public.ecr.aws/lambda/python:3.12
+
+WORKDIR ${LAMBDA_TASK_ROOT}
+
+COPY requirements.txt ./
+RUN pip install --no-cache-dir -r requirements.txt
+
+# 只複製這支 Lambda 真正需要的東西：database.py（四支服務模組共用的中繼
+# 資料層）、services/（processor.py 會用到 embedding.py / vector_store.py）、
+# 還有這支 Lambda 自己的 handler。不需要 main.py、routers/，那些是 api Lambda
+# 的東西，這裡用不到
+COPY database.py ./
+COPY services/ ./services/
+COPY lambda_processor.py ./
+
+CMD ["lambda_processor.handler"]

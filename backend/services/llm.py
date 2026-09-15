@@ -20,6 +20,10 @@ CLOUD_REWRITE_MODEL = "gemini/gemini-2.5-flash-lite"
 
 if RAG_ENV == "cloud":
     import litellm
+    from services.secrets_loader import load_secret
+
+    _secrets = load_secret(os.environ["SECRETS_NAME"])
+    os.environ["GEMINI_API_KEY"] = _secrets["GEMINI_API_KEY"]
 
 
 def build_prompt(question: str, chunks: List[dict]) -> str:

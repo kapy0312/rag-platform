@@ -10,8 +10,9 @@ Phase 1 實測腳本，直接呼叫 database.py 的函式，
 會依序測：建立分類 -> 列出分類 -> 建立文件 -> 列出文件 -> 更新文件狀態
 -> 刪除分類（應連帶刪除底下文件）-> 驗證刪除後查不到
 """
+from dotenv import load_dotenv
+load_dotenv()
 import database
-
 
 def main():
     print("=== 1. 建立分類 ===")

@@ -1,0 +1,8 @@
+{
+  "Variables": {
+    "RAG_ENV": "cloud",
+    "S3_BUCKET_NAME": "rag-platform-docs-158343035643",
+    "PROCESSOR_LAMBDA_NAME": "rag-platform-processor",
+    "SECRETS_NAME": "rag-platform/api-keys"
+  }
+}

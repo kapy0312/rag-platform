@@ -20,8 +20,11 @@ COLLECTION = "rag_documents"
 VECTOR_DIM = 1024
 
 if RAG_ENV == "cloud":
-    QDRANT_URL = os.environ["QDRANT_URL"]
-    QDRANT_API_KEY = os.environ["QDRANT_API_KEY"]
+    from services.secrets_loader import load_secret
+
+    _secrets = load_secret(os.environ["SECRETS_NAME"])
+    QDRANT_URL = _secrets["QDRANT_URL"]
+    QDRANT_API_KEY = _secrets["QDRANT_API_KEY"]
     client = AsyncQdrantClient(url=QDRANT_URL, api_key=QDRANT_API_KEY)
 else:
     client = AsyncQdrantClient(host="localhost", port=6333)

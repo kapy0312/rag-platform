@@ -1,23 +1,18 @@
+from dotenv import load_dotenv
+load_dotenv()
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from contextlib import asynccontextmanager
-from database import init_db
 from services.vector_store import ensure_collection
 from routers import categories, documents, query
-# 上面五行是這支檔案要組裝的全部零件：
-# database.init_db          -> SQLite 建表
-# services.vector_store.ensure_collection -> Qdrant 建 collection
-# routers.categories / documents / query  -> 三個業務模組的路由
+# database.py 不用在這裡另外呼叫初始化——本機路徑在模組載入時就自動建表，
+# 雲端路徑假設 DynamoDB 三張表已經用 AWS CLI 建好，兩種情況這裡都不用管
 
 
 @asynccontextmanager
-# @asynccontextmanager 讓這個 async generator 函式可以被 FastAPI 當成
-# 「啟動時跑一段、關閉時跑一段」的生命週期管理器來用
 async def lifespan(app: FastAPI):
-    # ↓ yield 之前 = app 啟動時執行一次
-    await init_db()            # 確保 categories / documents 兩張表存在（CREATE TABLE IF NOT EXISTS，重複跑不會報錯）
-    await ensure_collection()  # 確保 Qdrant 的向量 collection 存在，同樣是「不存在才建立」的冪等操作
-    # 順序刻意先 SQLite 後 Qdrant，因為後面的路由邏輯兩邊都要能連上
+    await ensure_collection()  # 確保 Qdrant 的向量 collection 存在（含 payload 索引），「不存在才建立」的冪等操作
     yield
     # ↑ yield 之後 = app 關閉時執行（這裡沒寫，代表目前沒有需要清理的資源，
     #   例如關閉連線池；之後如果要加，就寫在 yield 下面）

@@ -18,7 +18,10 @@ DEEPINFRA_EMBED_URL = "https://api.deepinfra.com/v1/openai/embeddings"
 DEEPINFRA_EMBED_MODEL = "BAAI/bge-m3"
 
 if RAG_ENV == "cloud":
-    DEEPINFRA_API_KEY = os.environ["DEEPINFRA_API_KEY"]
+    from services.secrets_loader import load_secret
+
+    _secrets = load_secret(os.environ["SECRETS_NAME"])
+    DEEPINFRA_API_KEY = _secrets["DEEPINFRA_API_KEY"]
 
 
 async def get_dense_embedding(text: str) -> List[float]:

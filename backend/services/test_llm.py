@@ -6,6 +6,8 @@
     python test_llm.py
 """
 import asyncio
+from dotenv import load_dotenv
+load_dotenv()
 import llm
 
 FAKE_CHUNKS = [
