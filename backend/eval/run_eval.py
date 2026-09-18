@@ -35,7 +35,8 @@ def strip_think_tags(text: str) -> str:
     """移除 DeepSeek-R1 等模型輸出的 <think>...</think> 推理段，避免污染 BLEU/ROUGE/faithfulness/context_precision"""
     return re.sub(r"<think>.*?</think>", "", text, flags=re.DOTALL).strip()
 
-API_URL = "http://127.0.0.1:8000/api/query"
+# API_URL = "http://127.0.0.1:8000/api/query"
+API_URL = "https://dokd4w6bwden.cloudfront.net/api/query"
 OLLAMA_URL = os.getenv("OLLAMA_URL", "http://100.89.23.28:11434")
 # LLM_MODEL = "qwen3:14b"
 # LLM_MODEL = "deepseek-r1:14b"
@@ -55,7 +56,8 @@ TESTSET_PATH = Path(__file__).parent / "eval_testset_zen.json"
 # REPORT_PATH = Path(__file__).parent / "eval_report_zen2.json"
 # REPORT_PATH = Path(__file__).parent / "eval_report_benchmark_deepseek.json"
 # REPORT_PATH = Path(__file__).parent / "eval_report_benchmark_money.json"
-REPORT_PATH = Path(__file__).parent / "eval_report_benchmark_phi4.json"
+# REPORT_PATH = Path(__file__).parent / "eval_report_benchmark_phi4.json"
+REPORT_PATH = Path(__file__).parent / "eval_report_cloud_gemini.json"
 
 # 用來判斷模型有沒有「老實拒答」的關鍵字，out_of_scope 那三題靠這個判斷對錯
 DECLINE_KEYWORDS = ["資料不足", "沒有提到", "無法回答", "不知道", "沒有相關", "未提及", "無相關", "無法得知", "無法確定", "並未", "沒有明確"]
@@ -198,7 +200,7 @@ async def check_context_precision(question: str, sources: list[dict]) -> dict | 
 
 請針對每一段，依序輸出「段落N：相關」或「段落N：不相關」，一行一個，不要其他文字。"""
 
-    async with httpx.AsyncClient(timeout=120.0) as client:
+    async with httpx.AsyncClient(timeout=160.0) as client:
         resp = await client.post(f"{OLLAMA_URL}/api/generate", json={
             "model": JUDGE_MODEL,
             "prompt": prompt,
