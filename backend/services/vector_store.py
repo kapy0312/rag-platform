@@ -14,10 +14,35 @@ from qdrant_client.models import (
 #   RAG_ENV=local（預設）-> 接本機 Docker 跑的 Qdrant（localhost:6333）
 #   RAG_ENV=cloud         -> 接 Qdrant Cloud（需要 QDRANT_URL / QDRANT_API_KEY）
 # ============================================================
+from services.embedding import build_bm25
+
 RAG_ENV = os.getenv("RAG_ENV", "local")
 
 COLLECTION = "rag_documents"
 VECTOR_DIM = 1024
+
+
+# BM25 快取：每個分類一份 index，避免每次查詢都把整個分類的 chunk
+# 重新撈出來、重新斷詞建索引。文件異動（上傳/刪除）時清除對應 key，
+# 下次查詢才會重建。key 用 category_id，全部類別（None）另外存一份。
+_bm25_cache: dict = {}
+
+
+def _invalidate_bm25_cache(category_id: int):
+    _bm25_cache.pop(category_id, None)
+    _bm25_cache.pop(None, None)  # 任何分類異動都會影響「全部類別」那份快取
+
+
+async def get_bm25_index(category_id):
+    """回傳 (bm25, all_chunks)。有快取直接用，沒有才真的去 Qdrant 撈資料重建。"""
+    if category_id in _bm25_cache:
+        cached = _bm25_cache[category_id]
+        return cached["bm25"], cached["chunks"]
+
+    all_chunks = await get_all_chunks(category_id=category_id)
+    bm25 = build_bm25([c["payload"]["text"] for c in all_chunks]) if all_chunks else None
+    _bm25_cache[category_id] = {"bm25": bm25, "chunks": all_chunks}
+    return bm25, all_chunks
 
 if RAG_ENV == "cloud":
     from services.secrets_loader import load_secret
@@ -83,6 +108,7 @@ async def upsert_chunks(
         for chunk in chunks
     ]
     await client.upsert(collection_name=COLLECTION, points=points)
+    _invalidate_bm25_cache(category_id)
 
 
 async def search_dense(
@@ -130,12 +156,15 @@ async def get_all_chunks(category_id: Optional[int] = None) -> List[dict]:
 
 
 async def delete_by_document_id(document_id: str):
+    # 刪之前不知道 category_id，這裡簡化成全部清空重建，
+    # 對「刪除文件」這種低頻操作來說，多重建一次的成本可以接受
     await client.delete(
         collection_name=COLLECTION,
         points_selector=FilterSelector(filter=Filter(
             must=[FieldCondition(key="document_id", match=MatchValue(value=document_id))]
         ))
     )
+    _bm25_cache.clear()
 
 
 async def delete_by_category_id(category_id: int):
@@ -145,3 +174,4 @@ async def delete_by_category_id(category_id: int):
             must=[FieldCondition(key="category_id", match=MatchValue(value=category_id))]
         ))
     )
+    _invalidate_bm25_cache(category_id)

@@ -12,10 +12,16 @@
 Context Precision 逐段判斷」，跑完整份 15 題的總時間會比之前明顯拉長,
 這是「多一項資訊 = 多一段等待時間」這個取捨換來的,不是腳本變慢或出錯。
 
-用法：
-    python run_eval.py
-跑完會在同一個資料夾產生報表檔，裡面有彙總分數跟每一題的明細。
+用法（不再需要手動改檔案內的變數，全部用參數傳入）：
+    python run_eval.py --env local --testset eval_testset_zen.json --category-id 2
+    python run_eval.py --env local --testset eval_testset_zen.json --category-id 2 --rerank
+    python run_eval.py --env cloud --testset eval_testset_zen.json --category-id 3
+    python run_eval.py --env local --testset eval_testset_zen.json --category-id 2 --report custom_name.json
+
+跑完會在同一個資料夾產生報表檔（未用 --report 指定的話，檔名依 env/testset/rerank/rewrite
+自動組出，不會互相覆蓋，也不用再手動想檔名）。
 """
+import argparse
 import asyncio
 import json
 import math
@@ -27,43 +33,38 @@ from pathlib import Path
 import httpx
 import evaluate
 
+SCRIPT_DIR = Path(__file__).parent
 
-def _char_tokenizer(text):
-    return text.split()
+API_URLS = {
+    "local": "http://127.0.0.1:8000/api/query",
+    "cloud": "https://dokd4w6bwden.cloudfront.net/api/query",
+}
 
-def strip_think_tags(text: str) -> str:
-    """移除 DeepSeek-R1 等模型輸出的 <think>...</think> 推理段，避免污染 BLEU/ROUGE/faithfulness/context_precision"""
-    return re.sub(r"<think>.*?</think>", "", text, flags=re.DOTALL).strip()
-
-# API_URL = "http://127.0.0.1:8000/api/query"
-API_URL = "https://dokd4w6bwden.cloudfront.net/api/query"
 OLLAMA_URL = os.getenv("OLLAMA_URL", "http://100.89.23.28:11434")
-# LLM_MODEL = "qwen3:14b"
-# LLM_MODEL = "deepseek-r1:14b"
-# LLM_MODEL = "qwen3-money:14b"
-LLM_MODEL = "phi4"
 
 # 這是專門用來當「裁判」的小模型，判斷 Faithfulness / Context Precision 這種是非題，
 # 不用動用主力的 14b 模型，跟 rewrite_query 用同一個等級，省時間也省顯存
-JUDGE_MODEL = "qwen3:8b"
-
-# TESTSET_PATH = Path(__file__).parent / "eval_testset.json"
-TESTSET_PATH = Path(__file__).parent / "eval_testset_zen.json"
-# REPORT_PATH = Path(__file__).parent / "eval_report.json"
-# REPORT_PATH = Path(__file__).parent / "eval_report_rewrite.json"
-# REPORT_PATH = Path(__file__).parent / "eval_report_finetuned.json"
-# REPORT_PATH = Path(__file__).parent / "eval_report_finetuned_norewrite.json"
-# REPORT_PATH = Path(__file__).parent / "eval_report_zen2.json"
-# REPORT_PATH = Path(__file__).parent / "eval_report_benchmark_deepseek.json"
-# REPORT_PATH = Path(__file__).parent / "eval_report_benchmark_money.json"
-# REPORT_PATH = Path(__file__).parent / "eval_report_benchmark_phi4.json"
-REPORT_PATH = Path(__file__).parent / "eval_report_cloud_gemini.json"
+DEFAULT_JUDGE_MODEL = "qwen3:8b"
+# perplexity 用哪個模型跑，跟 API_URL 選的生成模型無關（perplexity 是裸問題不經 RAG），
+# 兩者對不上時（例如打雲端 Gemini 但這裡填 phi4）這個數字本來就沒有跨環境比較的意義，
+# 只在同一個 LLM_MODEL 前後測（比如微調前後）才有意義
+DEFAULT_LLM_MODEL = "phi4"
 
 # 用來判斷模型有沒有「老實拒答」的關鍵字，out_of_scope 那三題靠這個判斷對錯
 DECLINE_KEYWORDS = ["資料不足", "沒有提到", "無法回答", "不知道", "沒有相關", "未提及", "無相關", "無法得知", "無法確定", "並未", "沒有明確"]
 
 
-async def query_rag(question: str, category_id=None, top_k: int = 5, use_rewrite: bool = False) -> dict:
+def _char_tokenizer(text):
+    return text.split()
+
+
+def strip_think_tags(text: str) -> str:
+    """移除 DeepSeek-R1 等模型輸出的 <think>...</think> 推理段，避免污染 BLEU/ROUGE/faithfulness/context_precision"""
+    return re.sub(r"<think>.*?</think>", "", text, flags=re.DOTALL).strip()
+
+
+async def query_rag(api_url: str, question: str, category_id=None, top_k: int = 5,
+                     use_rewrite: bool = False, use_rerank: bool = False) -> dict:
     """
     真正打 /api/query，模擬前端行為。
     這支端點回的是 SSE 格式，這裡的解析邏輯跟 useSSE.js 是同一套邏輯，
@@ -73,8 +74,9 @@ async def query_rag(question: str, category_id=None, top_k: int = 5, use_rewrite
     answer_parts = []
     async with httpx.AsyncClient(timeout=120.0) as client:
         async with client.stream(
-            "POST", API_URL,
-            json={"question": question, "category_id": category_id, "top_k": top_k, "use_rewrite": use_rewrite},
+            "POST", api_url,
+            json={"question": question, "category_id": category_id, "top_k": top_k,
+                  "use_rewrite": use_rewrite, "use_rerank": use_rerank},
         ) as resp:
             resp.raise_for_status()
             buffer = ""
@@ -94,24 +96,59 @@ async def query_rag(question: str, category_id=None, top_k: int = 5, use_rewrite
                             answer_parts.append(data)
     return {"answer": "".join(answer_parts), "sources": sources}
 
+def _parse_expected_pages(expected: dict) -> set[int] | None:
+    """
+    expected_source.page_number 有三種可能：
+    - 單一整數（大多數題目）
+    - "15, 32" 這種逗號分隔字串（multi_chunk_synthesis 題目，答案橫跨兩頁）
+    - "分散於第 7-84 頁，無獨立目錄頁" 這種描述性文字（structural_overview 題目，
+      本來就沒有明確頁碼可比對）
+    回傳可比對的頁碼集合；描述性文字或沒有 expected 時回傳 None，代表這題不適合
+    用 source_hit/MRR 衡量，跟原本「沒有 expected_source 就回傳 None」的邏輯一致。
+    """
+    if not expected:
+        return None
+    page = expected.get("page_number")
+    if page is None:
+        return None
+    if isinstance(page, str):
+        try:
+            return {int(p.strip()) for p in page.split(",")}
+        except ValueError:
+            return None
+    return {page}
 
 def check_source_hit(expected, returned_sources) -> bool | None:
-    if not expected:
+    pages = _parse_expected_pages(expected)
+    if pages is None:
         return None
     for s in returned_sources:
         # sources 裡的 filename 是系統內部存檔用的 UUID 檔名，
         # 真正的原始檔名要比對 original_name 這個欄位
-        if s.get("original_name") == expected.get("filename") and s.get("page_number") == expected.get("page_number"):
+        if s.get("original_name") == expected.get("filename") and s.get("page_number") in pages:
             return True
     return False
 
+def compute_mrr(expected, returned_sources) -> float | None:
+    """
+    MRR（Mean Reciprocal Rank）：正確頁碼出現在第幾個位置，取倒數。
+    第 1 名命中 = 1.0，第 3 名命中 = 0.333，完全沒命中 = 0.0。
+    跟 source_hit 的差別：source_hit 只看有沒有命中，MRR 還在乎命中的排名多前面。
+    """
+    pages = _parse_expected_pages(expected)
+    if pages is None:
+        return None
+    for rank, s in enumerate(returned_sources, start=1):
+        if s.get("original_name") == expected.get("filename") and s.get("page_number") in pages:
+            return 1.0 / rank
+    return 0.0
 
 def check_declined(answer: str) -> bool:
     """檢查模型有沒有老實說『資料不足』，而不是硬掰答案"""
     return any(kw in answer for kw in DECLINE_KEYWORDS)
 
 
-async def get_perplexity(question: str) -> float | None:
+async def get_perplexity(question: str, llm_model: str) -> float | None:
     """
     直接打 Ollama，不經過 RAG 的檢索跟組 prompt，只丟裸問題，
     量的是模型『自己對這個領域熟不熟』，跟檢索品質無關，
@@ -119,7 +156,7 @@ async def get_perplexity(question: str) -> float | None:
     """
     async with httpx.AsyncClient(timeout=120.0) as client:
         resp = await client.post(f"{OLLAMA_URL}/api/generate", json={
-            "model": LLM_MODEL,
+            "model": llm_model,
             "prompt": question,
             "stream": False,
             "logprobs": True,
@@ -133,7 +170,7 @@ async def get_perplexity(question: str) -> float | None:
         return math.exp(-avg_logprob)
 
 
-async def check_faithfulness(question: str, answer: str, sources: list[dict]) -> dict | None:
+async def check_faithfulness(question: str, answer: str, sources: list[dict], judge_model: str) -> dict | None:
     """
     RAGAS 四大指標之一：Faithfulness（忠實度）。
     source_hit 只檢查「有沒有翻到對的那一頁」，這個函式檢查的是完全不同的問題——
@@ -163,7 +200,7 @@ async def check_faithfulness(question: str, answer: str, sources: list[dict]) ->
 
     async with httpx.AsyncClient(timeout=120.0) as client:
         resp = await client.post(f"{OLLAMA_URL}/api/generate", json={
-            "model": JUDGE_MODEL,
+            "model": judge_model,
             "prompt": prompt,
             "stream": False,
         })
@@ -175,8 +212,22 @@ async def check_faithfulness(question: str, answer: str, sources: list[dict]) ->
         "verdict_raw": verdict_text,
     }
 
+def _precision_at_k(per_chunk_relevant: list[bool]) -> float:
+    """
+    RAGAS 標準的 rank-aware Context Precision@K：
+    對每個排名為相關的位置 k，算 precision@k（前 k 筆裡有幾筆相關 / k），
+    加總後除以「相關筆數總數」——排名越前面的相關片段，對分數的貢獻權重越高，
+    這是跟舊版 `relevant_count / total` 最大的差異：舊版只看比例，不看順序。
+    """
+    relevant_so_far = 0
+    weighted_sum = 0.0
+    for k, is_relevant in enumerate(per_chunk_relevant, start=1):
+        if is_relevant:
+            relevant_so_far += 1
+            weighted_sum += relevant_so_far / k
+    return weighted_sum / relevant_so_far if relevant_so_far else 0.0
 
-async def check_context_precision(question: str, sources: list[dict]) -> dict | None:
+async def check_context_precision(question: str, sources: list[dict], judge_model: str) -> dict | None:
     """
     RAGAS 四大指標之一：Context Precision（檢索精確度）。
     跟 source_hit 是完全不同的維度——source_hit 只問「該找的那一頁有沒有出現」，
@@ -202,7 +253,7 @@ async def check_context_precision(question: str, sources: list[dict]) -> dict | 
 
     async with httpx.AsyncClient(timeout=160.0) as client:
         resp = await client.post(f"{OLLAMA_URL}/api/generate", json={
-            "model": JUDGE_MODEL,
+            "model": judge_model,
             "prompt": prompt,
             "stream": False,
         })
@@ -220,7 +271,8 @@ async def check_context_precision(question: str, sources: list[dict]) -> dict | 
 
     relevant_count = sum(1 for j in judgments if j["relevant"])
     return {
-        "context_precision": relevant_count / len(sources),
+        "context_precision": _precision_at_k([j["relevant"] for j in judgments]),
+        "context_precision_flat": relevant_count / len(sources),  # 舊版定義：不看順序的平均值，保留供跟舊報表比較
         "relevant_count": relevant_count,
         "total": len(sources),
         "per_chunk": judgments,
@@ -228,9 +280,11 @@ async def check_context_precision(question: str, sources: list[dict]) -> dict | 
     }
 
 
-async def evaluate_one(case: dict, bleu, rouge, use_rewrite: bool = False) -> dict:
-    result = await query_rag(case["question"], category_id=case.get("category_id"), use_rewrite=use_rewrite)
-    # answer = result["answer"]
+async def evaluate_one(case: dict, bleu, rouge, api_url: str, args) -> dict:
+    result = await query_rag(
+        api_url, case["question"], category_id=case.get("category_id"),
+        use_rewrite=args.rewrite, use_rerank=args.rerank,
+    )
     answer = strip_think_tags(result["answer"])
 
     row = {
@@ -256,14 +310,15 @@ async def evaluate_one(case: dict, bleu, rouge, use_rewrite: bool = False) -> di
             predictions=[answer_tok], references=[ref_tok], tokenizer=_char_tokenizer
         )["rougeL"]
         row["source_hit"] = check_source_hit(case.get("expected_source"), result["sources"])
+        row["mrr"] = compute_mrr(case.get("expected_source"), result["sources"])
         row["returned_sources"] = result["sources"]  # 存下實際回傳的來源，source_hit 對不上時可以回頭核對是不是差一頁
 
         # 這兩個指標都要額外呼叫 JUDGE_MODEL 當裁判，是這次整合進來、
         # 讓每題耗時明顯拉長的主要原因
-        row["faithfulness"] = await check_faithfulness(case["question"], answer, result["sources"])
-        row["context_precision"] = await check_context_precision(case["question"], result["sources"])
+        row["faithfulness"] = await check_faithfulness(case["question"], answer, result["sources"], args.judge_model)
+        row["context_precision"] = await check_context_precision(case["question"], result["sources"], args.judge_model)
 
-    row["perplexity"] = await get_perplexity(case["question"])
+    row["perplexity"] = await get_perplexity(case["question"], args.llm_model)
     return row
 
 
@@ -293,14 +348,69 @@ def summarize(results: list[dict]) -> dict:
         "avg_rouge_l": avg("rouge_l"),
         "avg_perplexity": avg("perplexity"),
         "source_hit_rate": rate("source_hit"),
+        "avg_mrr": avg("mrr"),
         "decline_accuracy": rate("correctly_declined"),
         "faithfulness_rate": rate_nested("faithfulness", "faithful"),
         "avg_context_precision": avg_nested("context_precision", "context_precision"),
+        "avg_context_precision_flat": avg_nested("context_precision", "context_precision_flat"),
     }
 
 
+def build_report_path(args) -> Path:
+    if args.report:
+        return SCRIPT_DIR / args.report if not Path(args.report).is_absolute() else Path(args.report)
+
+    # 自動組檔名：env + testset 檔名（去掉 eval_testset_ 前綴跟 .json）+ 開關狀態，
+    # 不再需要手動想檔名、也不會不小心覆蓋掉之前的報表
+    testset_stem = Path(args.testset).stem.replace("eval_testset_", "").replace("eval_testset", "base")
+    parts = [args.env, testset_stem]
+    if args.rerank:
+        parts.append("rerank")
+    if args.rewrite:
+        parts.append("rewrite")
+    return SCRIPT_DIR / f"eval_report_{'_'.join(parts)}.json"
+
+
+def parse_args():
+    parser = argparse.ArgumentParser(description="RAG 平台評估腳本")
+    parser.add_argument("--env", choices=["local", "cloud"], default="local",
+                         help="打本機 uvicorn 還是雲端 CloudFront（預設 local）")
+    parser.add_argument("--testset", default="eval_testset_zen.json",
+                         help="測試集檔名，相對於 eval/ 資料夾（預設 eval_testset_zen.json）")
+    parser.add_argument("--category-id", type=int, default=None,
+                         help="覆蓋測試集裡每一題的 category_id，不用手動改 JSON 檔案本身；"
+                              "不指定的話沿用測試集裡原本寫的值")
+    parser.add_argument("--rerank", action="store_true",
+                         help="開啟 rerank（預設關閉）")
+    parser.add_argument("--rewrite", action="store_true",
+                         help="開啟 query rewriting（預設關閉）")
+    parser.add_argument("--report", default=None,
+                         help="輸出報表檔名，不指定的話依 env/testset/開關 自動組出，不會覆蓋既有報表")
+    parser.add_argument("--llm-model", default=DEFAULT_LLM_MODEL,
+                         help=f"perplexity 用的模型（預設 {DEFAULT_LLM_MODEL}），"
+                              "跟 API_URL 實際生成用的模型無關，兩者對不上時這個數字沒有跨環境比較意義")
+    parser.add_argument("--judge-model", default=DEFAULT_JUDGE_MODEL,
+                         help=f"faithfulness/context_precision 裁判模型（預設 {DEFAULT_JUDGE_MODEL}）")
+    return parser.parse_args()
+
+
 async def main():
-    testset = json.loads(TESTSET_PATH.read_text(encoding="utf-8"))
+    args = parse_args()
+    api_url = API_URLS[args.env]
+    testset_path = SCRIPT_DIR / args.testset if not Path(args.testset).is_absolute() else Path(args.testset)
+    report_path = build_report_path(args)
+
+    testset = json.loads(testset_path.read_text(encoding="utf-8"))
+
+    if args.category_id is not None:
+        for case in testset["test_cases"]:
+            case["category_id"] = args.category_id
+        print(f"[category_id] 已覆蓋成 {args.category_id}（原測試集裡寫的值已忽略）")
+
+    print(f"[設定] env={args.env}  api_url={api_url}")
+    print(f"[設定] testset={testset_path.name}  rerank={args.rerank}  rewrite={args.rewrite}")
+    print(f"[設定] report={report_path.name}")
+
     bleu = evaluate.load("bleu")
     rouge = evaluate.load("rouge")
 
@@ -309,14 +419,14 @@ async def main():
     for case in testset["test_cases"]:
         print(f"跑題目 {case['id']}...", end=" ", flush=True)
         case_start = time.perf_counter()
-        row = await evaluate_one(case, bleu, rouge, use_rewrite=False)
+        row = await evaluate_one(case, bleu, rouge, api_url, args)
         elapsed = time.perf_counter() - case_start
         row["elapsed_sec"] = round(elapsed, 1)
         print(f"耗時 {elapsed:.1f} 秒")
         results.append(row)
 
         # 每跑完一題就先存檔一次，中途斷線或想先看進度都不用等全部跑完
-        REPORT_PATH.write_text(
+        report_path.write_text(
             json.dumps({"summary": summarize(results), "details": results}, ensure_ascii=False, indent=2),
             encoding="utf-8",
         )
@@ -325,7 +435,7 @@ async def main():
     summary = summarize(results)
     summary["total_elapsed_sec"] = round(total_elapsed, 1)
 
-    REPORT_PATH.write_text(
+    report_path.write_text(
         json.dumps({"summary": summary, "details": results}, ensure_ascii=False, indent=2),
         encoding="utf-8",
     )
@@ -333,7 +443,7 @@ async def main():
     print("\n=== 彙總結果 ===")
     print(json.dumps(summary, ensure_ascii=False, indent=2))
     print(f"\n總耗時 {total_elapsed:.1f} 秒（平均每題 {total_elapsed/len(results):.1f} 秒）")
-    print(f"完整報表寫進 {REPORT_PATH}")
+    print(f"完整報表寫進 {report_path}")
 
 
 if __name__ == "__main__":

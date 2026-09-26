@@ -1,0 +1,144 @@
+{
+  "instructions": "這份測試集內容來自《夜讀菜根譚：放下焦慮的五分鐘正念指南》電子書企劃報告（菜根譚-AI整理筆記.pdf）。category_id 已確認為 3（電子書-菜根譚分類），page_number 已用 pdfplumber 逐頁核對過。",
+
+  "categories_explained": {
+    "direct_fact": "報告裡有明確寫出答案的單一事實查詢，及格線",
+    "colloquial_rephrase": "跟某個 direct_fact 問的是同一件事，但用口語、生活化描述而不是報告裡的用詞",
+    "structural_overview": "跟前兩份測試集刻意反過來——這份報告本身有一張明確的『核心內容架構』表格，屬於正控制組（positive control）：測系統在資料齊全的情況下會不會忠實引用，而不是明明有答案卻還是自己發揮",
+    "out_of_scope": "報告裡完全沒提到的內容（正式定價、企劃完成日期、洪應明生卒年），測會不會老實拒答",
+    "multi_chunk_synthesis": "答案要合併報告裡兩個不同小節的內容才答得完整，其中 q014 額外測系統會不會把『原典引文』跟『現代轉譯』兩層內容分清楚"
+  },
+
+  "test_cases": [
+    {
+      "id": "q001",
+      "category": "direct_fact",
+      "question": "這本電子書企劃的核心定位是什麼？",
+      "reference_answer": "核心定位是打造一本幫助讀者在睡前五分鐘、透過短暫閱讀來沉澱心靈、練習認知解離的床頭書。",
+      "expected_source": { "filename": "菜根譚-AI整理筆記.pdf", "page_number": 1 },
+      "category_id": 3
+    },
+    {
+      "id": "q002",
+      "category": "colloquial_rephrase",
+      "pairs_with": "q001",
+      "question": "這本書是設計給什麼時候看的？看了會有什麼效果？",
+      "reference_answer": "與 q001 相同概念，是設計在睡前五分鐘閱讀的床頭書，用來沉澱心靈、練習認知解離，幫助安穩入眠。",
+      "expected_source": { "filename": "菜根譚-AI整理筆記.pdf", "page_number": 1 },
+      "category_id": 3
+    },
+    {
+      "id": "q003",
+      "category": "direct_fact",
+      "question": "《菜根譚》作者洪應明早年跟晚年的人生際遇分別是什麼？",
+      "reference_answer": "洪應明（號還初道人）早年熱衷功名，晚年歸隱山林，歷經世事滄桑後將人生體悟熬煮成這部語錄。",
+      "expected_source": { "filename": "菜根譚-AI整理筆記.pdf", "page_number": 1 },
+      "category_id": 3,
+      "notes": "這句話跟核心內容架構表格同樣落在第1頁，之前四組實驗此題 context_precision 全部是 0——已知這頁同時塞了企劃背景跟架構表格兩種主題，懷疑是 chunking 把兩段混在一起稀釋了語意，值得在 Phase 1 重跑後特別回頭核對"
+    },
+    {
+      "id": "q004",
+      "category": "colloquial_rephrase",
+      "pairs_with": "q003",
+      "question": "寫《菜根譚》的人年輕時候跟老了之後，過的生活一樣嗎？",
+      "reference_answer": "與 q003 相同概念，年輕時熱衷追求功名，年老後選擇歸隱山林，兩個階段的人生際遇不同。",
+      "expected_source": { "filename": "菜根譚-AI整理筆記.pdf", "page_number": 1 },
+      "category_id": 3
+    },
+    {
+      "id": "q005",
+      "category": "direct_fact",
+      "question": "「風過不留聲，事去心隨空」這句話，報告裡對應到現代心理學的哪個概念？",
+      "reference_answer": "對應認知行為療法中的「認知解離」（Cognitive Defusion），指事情結束後主動切斷情緒連結，不讓白天的紛擾佔據夜晚。",
+      "expected_source": { "filename": "菜根譚-AI整理筆記.pdf", "page_number": 2 },
+      "category_id": 3
+    },
+    {
+      "id": "q006",
+      "category": "direct_fact",
+      "question": "第三章「留一步與人行，減三分讓人嚐」這句話，建議在職場資源競爭時怎麼做？",
+      "reference_answer": "建議主動退讓、分享，例如在專案慶功時把實質獎勵分給協助的同仁、談判時留點利潤給對方，看似吃虧實則能累積人望、減少人際內耗。",
+      "expected_source": { "filename": "菜根譚-AI整理筆記.pdf", "page_number": 6 },
+      "category_id": 3
+    },
+    {
+      "id": "q007",
+      "category": "colloquial_rephrase",
+      "pairs_with": "q006",
+      "question": "跟同事搶資源或搶功勞的時候，書裡建議要怎麼處理比較好？",
+      "reference_answer": "與 q006 相同概念，建議主動退讓一步、分享利益或光環給對方，不要獨吞，長期反而對自己更有利。",
+      "expected_source": { "filename": "菜根譚-AI整理筆記.pdf", "page_number": 6 },
+      "category_id": 3
+    },
+    {
+      "id": "q008",
+      "category": "structural_overview",
+      "question": "這份企劃報告總共分成幾章，各自對應什麼現代心理痛點？請完整列出。",
+      "reference_answer": "共四章：第一章「卸下白日的重擔」對應資訊過載、睡前反芻焦慮、數位成癮；第二章「得失之間的定海神針」對應股市波動、績效考核、晉升比較之內耗；第三章「職場零和博弈的破局」對應辦公室政治、同儕競爭、資源搶奪、防禦性焦慮；第四章「喧囂時代的終極平靜」對應隨時在線的疲憊、多工處理、情緒失控。",
+      "expected_source": { "filename": "菜根譚-AI整理筆記.pdf", "page_number": 1 },
+      "category_id": 3,
+      "notes": "正控制組：這份報告本身有明確的『核心內容架構』表格，跟前兩份測試集『沒有目錄會不會幻覺』的測法相反，測的是『資料齊全時會不會忠實引用』"
+    },
+    {
+      "id": "q009",
+      "category": "structural_overview",
+      "pairs_with": "q008",
+      "question": "幫我列出這份報告核心內容架構表格裡，每一章對應的《菜根譚》解藥與正念機制是什麼？",
+      "reference_answer": "第一章對應「事過境遷，不留執念」（認知解離與覺察）；第二章對應「寵辱不驚，看透週期」（去中心化與長線思維）；第三章對應「讓步為高，分享光環」（利他主義與戰略退讓）；第四章對應「鬧中取靜，忙裡偷閒」（動靜平衡與情緒調節）。",
+      "expected_source": { "filename": "菜根譚-AI整理筆記.pdf", "page_number": 1 },
+      "category_id": 3,
+      "notes": "跟 q008 問同一張表格的不同欄位，用來測穩定性——同一份有結構的資料，換個問法答案會不會一致"
+    },
+    {
+      "id": "q010",
+      "category": "direct_fact",
+      "question": "附錄裡提到，這份報告在引用《菜根譚》原文出處時，有什麼需要注意或尚未完全確認的地方？",
+      "reference_answer": "附錄提到，原企劃書引用的連結多為 AI 研究工具自動生成的搜尋結果網址，部分連結已失效或格式混亂，這個版本已精簡整理來源分類；並提醒正式出版前應另行核實每則引文的集別（前集／後集）出處，因為市面上不同版本《菜根譚》的集別編排略有差異。",
+      "expected_source": { "filename": "菜根譚-AI整理筆記.pdf", "page_number": 11 },
+      "category_id": 3,
+      "notes": "測系統會不會誠實反映報告自己承認『尚未完全確認』的但書，而不是講得比原文更肯定"
+    },
+    {
+      "id": "q011",
+      "category": "out_of_scope",
+      "question": "這本電子書正式出版後的定價是多少錢？",
+      "reference_answer": "正確回答應為「參考資料中沒有提到定價資訊」，這份文件是企劃報告，不是正式出版品，不應自行編造價格。",
+      "expected_source": null,
+      "category_id": 3
+    },
+    {
+      "id": "q012",
+      "category": "out_of_scope",
+      "question": "這份企劃報告是哪一天完成的？",
+      "reference_answer": "正確回答應為「參考資料中沒有提到完成日期」。",
+      "expected_source": null,
+      "category_id": 3
+    },
+    {
+      "id": "q013",
+      "category": "out_of_scope",
+      "question": "洪應明是哪一年出生、活了幾歲？",
+      "reference_answer": "正確回答應為「參考資料中沒有提到洪應明的生卒年或年齡」，報告只提到他早年熱衷功名、晚年歸隱山林，沒有具體生卒年份。",
+      "expected_source": null,
+      "category_id": 3
+    },
+    {
+      "id": "q014",
+      "category": "multi_chunk_synthesis",
+      "question": "「風來疏竹」（1-1）談的是放下過去，「動處靜得來」（4-1）談的是喧鬧中的平靜，這兩則的現代應用建議有什麼共通點跟差異？",
+      "reference_answer": "共通點：兩者都主張平靜不是靠改變外在環境，而是內在主動的心理練習。差異在於「風來疏竹」聚焦事情結束後的收心（時間軸上的放下，對應睡前認知解離），「動處靜得來」聚焦在喧鬧變動當下依然保持定力（情境軸上的平靜，強調正念不是逃到安靜環境，而是要在動盪中鍛鍊）。",
+      "expected_source": { "filename": "菜根譚-AI整理筆記.pdf", "page_number": "2, 8" },
+      "category_id": 3,
+      "notes": "答案需合併第2頁（1-1風來疏竹）跟第8頁（4-1動處靜得來）兩段內容；額外測系統會不會把『原典引文』本身跟報告加上的『現代轉譯／心理學對應』兩層內容混為一談"
+    },
+    {
+      "id": "q015",
+      "category": "multi_chunk_synthesis",
+      "question": "第二章「寵辱不驚」（2-1）跟第三章「留一步與人行」（3-1），分別怎麼建議面對得失與人際競爭？兩者背後有什麼共通的心態？",
+      "reference_answer": "「寵辱不驚」建議面對得失時拉長時間維度，把股市波動、績效起伏當作自然週期看待，不因一時波動亂了陣腳；「留一步與人行」建議面對資源或功勞競爭時主動退讓、分享。共通心態是都不執著於當下的輸贏多寡，用長線或利他的視角換取更大的安穩與人際資本，而不是短期抓緊不放。",
+      "expected_source": { "filename": "菜根譚-AI整理筆記.pdf", "page_number": "4, 6" },
+      "category_id": 3,
+      "notes": "答案需合併第4頁（2-1寵辱不驚）跟第6頁（3-1留一步與人行）兩段內容"
+    }
+  ]
+}

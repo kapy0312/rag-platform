@@ -33,7 +33,7 @@ class QueryRequest(BaseModel):
     category_id: Optional[int] = None
     top_k: int = 5
     use_rewrite: bool = False
-
+    use_rerank: bool = False
 
 class SourceChunk(BaseModel):
     filename: str
