@@ -1,16 +1,16 @@
 {
   "summary": {
     "total_cases": 15,
-    "avg_bleu": 0.19869560166978217,
+    "avg_bleu": 0.1986956016697822,
     "avg_rouge_l": 0.3481685568147492,
-    "avg_perplexity": 1.4217536675426024,
+    "avg_perplexity": 1.4217536675426028,
     "source_hit_rate": 1.0,
-    "avg_mrr": 0.7388888888888889,
+    "avg_mrr": 0.7388888888888888,
     "decline_accuracy": 0.6666666666666666,
     "faithfulness_rate": 0.08333333333333333,
     "avg_context_precision": 0.5887731481481481,
     "avg_context_precision_flat": 0.43333333333333335,
-    "total_elapsed_sec": 1707.7
+    "total_elapsed_sec": 0.0
   },
   "details": [
     {

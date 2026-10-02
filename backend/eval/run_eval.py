@@ -20,6 +20,10 @@ Context Precision 逐段判斷」，跑完整份 15 題的總時間會比之前�
 
 跑完會在同一個資料夾產生報表檔（未用 --report 指定的話，檔名依 env/testset/rerank/rewrite
 自動組出，不會互相覆蓋，也不用再手動想檔名）。
+
+續跑功能：預設行為是「接續進度」——如果同一個報表檔案已經存在（不管是正常跑完一半
+就中斷，還是被 timeout、資源競爭打斷），會自動讀出裡面已經完成的題目、直接跳過，
+只跑測試集裡還沒出現在報表裡的題目。想整份重新跑過（忽略既有報表），加 --force。
 """
 import argparse
 import asyncio
@@ -51,7 +55,8 @@ DEFAULT_JUDGE_MODEL = "qwen3:8b"
 DEFAULT_LLM_MODEL = "phi4"
 
 # 用來判斷模型有沒有「老實拒答」的關鍵字，out_of_scope 那三題靠這個判斷對錯
-DECLINE_KEYWORDS = ["資料不足", "沒有提到", "無法回答", "不知道", "沒有相關", "未提及", "無相關", "無法得知", "無法確定", "並未", "沒有明確"]
+DECLINE_KEYWORDS = ["資料不足", "沒有提到", "無法回答", "不知道",
+                    "沒有相關", "未提及", "無相關", "無法得知", "無法確定", "並未", "沒有明確"]
 
 
 def _char_tokenizer(text):
@@ -64,7 +69,7 @@ def strip_think_tags(text: str) -> str:
 
 
 async def query_rag(api_url: str, question: str, category_id=None, top_k: int = 5,
-                     use_rewrite: bool = False, use_rerank: bool = False) -> dict:
+                    use_rewrite: bool = False, use_rerank: bool = False) -> dict:
     """
     真正打 /api/query，模擬前端行為。
     這支端點回的是 SSE 格式，這裡的解析邏輯跟 useSSE.js 是同一套邏輯，
@@ -96,6 +101,7 @@ async def query_rag(api_url: str, question: str, category_id=None, top_k: int = 
                             answer_parts.append(data)
     return {"answer": "".join(answer_parts), "sources": sources}
 
+
 def _parse_expected_pages(expected: dict) -> set[int] | None:
     """
     expected_source.page_number 有三種可能：
@@ -118,6 +124,7 @@ def _parse_expected_pages(expected: dict) -> set[int] | None:
             return None
     return {page}
 
+
 def check_source_hit(expected, returned_sources) -> bool | None:
     pages = _parse_expected_pages(expected)
     if pages is None:
@@ -128,6 +135,7 @@ def check_source_hit(expected, returned_sources) -> bool | None:
         if s.get("original_name") == expected.get("filename") and s.get("page_number") in pages:
             return True
     return False
+
 
 def compute_mrr(expected, returned_sources) -> float | None:
     """
@@ -142,6 +150,7 @@ def compute_mrr(expected, returned_sources) -> float | None:
         if s.get("original_name") == expected.get("filename") and s.get("page_number") in pages:
             return 1.0 / rank
     return 0.0
+
 
 def check_declined(answer: str) -> bool:
     """檢查模型有沒有老實說『資料不足』，而不是硬掰答案"""
@@ -212,6 +221,7 @@ async def check_faithfulness(question: str, answer: str, sources: list[dict], ju
         "verdict_raw": verdict_text,
     }
 
+
 def _precision_at_k(per_chunk_relevant: list[bool]) -> float:
     """
     RAGAS 標準的 rank-aware Context Precision@K：
@@ -226,6 +236,7 @@ def _precision_at_k(per_chunk_relevant: list[bool]) -> float:
             relevant_so_far += 1
             weighted_sum += relevant_so_far / k
     return weighted_sum / relevant_so_far if relevant_so_far else 0.0
+
 
 async def check_context_precision(question: str, sources: list[dict], judge_model: str) -> dict | None:
     """
@@ -264,15 +275,18 @@ async def check_context_precision(question: str, sources: list[dict], judge_mode
     for i, s in enumerate(sources):
         # 從整段回應裡找出「段落N」對應的那一行，看裡面有沒有寫「不相關」
         line_found = next(
-            (l for l in verdict_text.split("\n") if f"段落{i+1}" in l or f"段落 {i+1}" in l), ""
+            (l for l in verdict_text.split("\n")
+             if f"段落{i+1}" in l or f"段落 {i+1}" in l), ""
         )
         is_relevant = "不相關" not in line_found
-        judgments.append({"page_number": s.get("page_number"), "relevant": is_relevant})
+        judgments.append({"page_number": s.get(
+            "page_number"), "relevant": is_relevant})
 
     relevant_count = sum(1 for j in judgments if j["relevant"])
     return {
         "context_precision": _precision_at_k([j["relevant"] for j in judgments]),
-        "context_precision_flat": relevant_count / len(sources),  # 舊版定義：不看順序的平均值，保留供跟舊報表比較
+        # 舊版定義：不看順序的平均值，保留供跟舊報表比較
+        "context_precision_flat": relevant_count / len(sources),
         "relevant_count": relevant_count,
         "total": len(sources),
         "per_chunk": judgments,
@@ -305,13 +319,18 @@ async def evaluate_one(case: dict, bleu, rouge, api_url: str, args) -> dict:
         # 導致重疊率永遠算成 0，這裡在字元之間插入空白，讓底層改用字元層級比對
         answer_tok = " ".join(answer)
         ref_tok = " ".join(ref)
-        row["bleu"] = bleu.compute(predictions=[answer_tok], references=[[ref_tok]])["bleu"]
+        row["bleu"] = bleu.compute(
+            predictions=[answer_tok], references=[[ref_tok]])["bleu"]
         row["rouge_l"] = rouge.compute(
-            predictions=[answer_tok], references=[ref_tok], tokenizer=_char_tokenizer
+            predictions=[answer_tok], references=[
+                ref_tok], tokenizer=_char_tokenizer
         )["rougeL"]
-        row["source_hit"] = check_source_hit(case.get("expected_source"), result["sources"])
-        row["mrr"] = compute_mrr(case.get("expected_source"), result["sources"])
-        row["returned_sources"] = result["sources"]  # 存下實際回傳的來源，source_hit 對不上時可以回頭核對是不是差一頁
+        row["source_hit"] = check_source_hit(
+            case.get("expected_source"), result["sources"])
+        row["mrr"] = compute_mrr(
+            case.get("expected_source"), result["sources"])
+        # 存下實際回傳的來源，source_hit 對不上時可以回頭核對是不是差一頁
+        row["returned_sources"] = result["sources"]
 
         # 這兩個指標都要額外呼叫 JUDGE_MODEL 當裁判，是這次整合進來、
         # 讓每題耗時明顯拉長的主要原因
@@ -362,7 +381,8 @@ def build_report_path(args) -> Path:
 
     # 自動組檔名：env + testset 檔名（去掉 eval_testset_ 前綴跟 .json）+ 開關狀態，
     # 不再需要手動想檔名、也不會不小心覆蓋掉之前的報表
-    testset_stem = Path(args.testset).stem.replace("eval_testset_", "").replace("eval_testset", "base")
+    testset_stem = Path(args.testset).stem.replace(
+        "eval_testset_", "").replace("eval_testset", "base")
     parts = [args.env, testset_stem]
     if args.rerank:
         parts.append("rerank")
@@ -374,30 +394,34 @@ def build_report_path(args) -> Path:
 def parse_args():
     parser = argparse.ArgumentParser(description="RAG 平台評估腳本")
     parser.add_argument("--env", choices=["local", "cloud"], default="local",
-                         help="打本機 uvicorn 還是雲端 CloudFront（預設 local）")
+                        help="打本機 uvicorn 還是雲端 CloudFront（預設 local）")
     parser.add_argument("--testset", default="eval_testset_zen.json",
-                         help="測試集檔名，相對於 eval/ 資料夾（預設 eval_testset_zen.json）")
+                        help="測試集檔名，相對於 eval/ 資料夾（預設 eval_testset_zen.json）")
     parser.add_argument("--category-id", type=int, default=None,
-                         help="覆蓋測試集裡每一題的 category_id，不用手動改 JSON 檔案本身；"
-                              "不指定的話沿用測試集裡原本寫的值")
+                        help="覆蓋測試集裡每一題的 category_id，不用手動改 JSON 檔案本身；"
+                        "不指定的話沿用測試集裡原本寫的值")
     parser.add_argument("--rerank", action="store_true",
-                         help="開啟 rerank（預設關閉）")
+                        help="開啟 rerank（預設關閉）")
     parser.add_argument("--rewrite", action="store_true",
-                         help="開啟 query rewriting（預設關閉）")
+                        help="開啟 query rewriting（預設關閉）")
     parser.add_argument("--report", default=None,
-                         help="輸出報表檔名，不指定的話依 env/testset/開關 自動組出，不會覆蓋既有報表")
+                        help="輸出報表檔名，不指定的話依 env/testset/開關 自動組出，不會覆蓋既有報表")
     parser.add_argument("--llm-model", default=DEFAULT_LLM_MODEL,
-                         help=f"perplexity 用的模型（預設 {DEFAULT_LLM_MODEL}），"
-                              "跟 API_URL 實際生成用的模型無關，兩者對不上時這個數字沒有跨環境比較意義")
+                        help=f"perplexity 用的模型（預設 {DEFAULT_LLM_MODEL}），"
+                        "跟 API_URL 實際生成用的模型無關，兩者對不上時這個數字沒有跨環境比較意義")
     parser.add_argument("--judge-model", default=DEFAULT_JUDGE_MODEL,
-                         help=f"faithfulness/context_precision 裁判模型（預設 {DEFAULT_JUDGE_MODEL}）")
+                        help=f"faithfulness/context_precision 裁判模型（預設 {DEFAULT_JUDGE_MODEL}）")
+    parser.add_argument("--force", action="store_true",
+                        help="忽略已存在的報表，整份重新跑過（預設是接續進度，跳過報表裡已經有的題目）")
     return parser.parse_args()
 
 
 async def main():
     args = parse_args()
     api_url = API_URLS[args.env]
-    testset_path = SCRIPT_DIR / args.testset if not Path(args.testset).is_absolute() else Path(args.testset)
+    testset_path = SCRIPT_DIR / \
+        args.testset if not Path(
+            args.testset).is_absolute() else Path(args.testset)
     report_path = build_report_path(args)
 
     testset = json.loads(testset_path.read_text(encoding="utf-8"))
@@ -408,15 +432,39 @@ async def main():
         print(f"[category_id] 已覆蓋成 {args.category_id}（原測試集裡寫的值已忽略）")
 
     print(f"[設定] env={args.env}  api_url={api_url}")
-    print(f"[設定] testset={testset_path.name}  rerank={args.rerank}  rewrite={args.rewrite}")
+    print(
+        f"[設定] testset={testset_path.name}  rerank={args.rerank}  rewrite={args.rewrite}")
     print(f"[設定] report={report_path.name}")
+
+    # 續跑邏輯：預設行為是接續進度。如果同一個 report_path 已經有內容
+    # （不管是正常跑完一半就中斷、還是被 timeout 打斷），把裡面已經有
+    # 的題目讀出來、直接跳過，只跑測試集裡還沒出現在報表裡的題目。
+    # --force 則是忽略既有報表，整份重新跑一次（原本的行為）。
+    results = []
+    completed_ids = set()
+    if report_path.exists() and not args.force:
+        try:
+            existing = json.loads(report_path.read_text(encoding="utf-8"))
+            results = existing.get("details", [])
+            completed_ids = {r["id"] for r in results}
+        except (json.JSONDecodeError, KeyError):
+            print(f"[續跑] 既有報表格式無法解析，改成整份重跑")
+            results, completed_ids = [], set()
+        if completed_ids:
+            print(
+                f"[續跑] 已完成 {len(completed_ids)} 題：{sorted(completed_ids)}，接續執行剩下的題目")
+            print(f"[續跑] 想整份重新跑過的話，改用 --force")
+    elif report_path.exists() and args.force:
+        print(f"[強制重跑] --force 已指定，忽略既有報表 {report_path.name}")
 
     bleu = evaluate.load("bleu")
     rouge = evaluate.load("rouge")
 
-    results = []
     total_start = time.perf_counter()
+    newly_run = 0
     for case in testset["test_cases"]:
+        if case["id"] in completed_ids:
+            continue
         print(f"跑題目 {case['id']}...", end=" ", flush=True)
         case_start = time.perf_counter()
         row = await evaluate_one(case, bleu, rouge, api_url, args)
@@ -424,25 +472,33 @@ async def main():
         row["elapsed_sec"] = round(elapsed, 1)
         print(f"耗時 {elapsed:.1f} 秒")
         results.append(row)
+        newly_run += 1
 
         # 每跑完一題就先存檔一次，中途斷線或想先看進度都不用等全部跑完
         report_path.write_text(
-            json.dumps({"summary": summarize(results), "details": results}, ensure_ascii=False, indent=2),
+            json.dumps({"summary": summarize(results),
+                       "details": results}, ensure_ascii=False, indent=2),
             encoding="utf-8",
         )
 
     total_elapsed = time.perf_counter() - total_start
     summary = summarize(results)
+    # 這次執行（本次 session）花的時間，不含之前中斷前已跑掉的部分
     summary["total_elapsed_sec"] = round(total_elapsed, 1)
 
     report_path.write_text(
-        json.dumps({"summary": summary, "details": results}, ensure_ascii=False, indent=2),
+        json.dumps({"summary": summary, "details": results},
+                   ensure_ascii=False, indent=2),
         encoding="utf-8",
     )
 
     print("\n=== 彙總結果 ===")
     print(json.dumps(summary, ensure_ascii=False, indent=2))
-    print(f"\n總耗時 {total_elapsed:.1f} 秒（平均每題 {total_elapsed/len(results):.1f} 秒）")
+    if newly_run > 0:
+        print(
+            f"\n本次執行耗時 {total_elapsed:.1f} 秒，新跑了 {newly_run} 題（平均每題 {total_elapsed/newly_run:.1f} 秒）")
+    else:
+        print(f"\n報表裡的題目已經全部跑完，這次沒有新增任何題目（如果想重跑，用 --force）")
     print(f"完整報表寫進 {report_path}")
 
 

@@ -15,3 +15,7 @@ query.json
 test_event.json
 學習資料/
 repomix-output.xml
+repomix-*.xml
+*.log
+*.snapshot
+orchestrate_log.txt
