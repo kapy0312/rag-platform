@@ -175,3 +175,26 @@ async def delete_by_category_id(category_id: int):
         ))
     )
     _invalidate_bm25_cache(category_id)
+
+
+async def get_chunks_by_document(document_id: str) -> List[dict]:
+    """撈出某份文件全部 chunk 的 payload，依 chunk_index 排序（給 get_page 的備援路徑用）"""
+    scroll_filter = Filter(
+        must=[FieldCondition(key="document_id", match=MatchValue(value=document_id))]
+    )
+    points = []
+    offset = None
+    while True:
+        result, next_offset = await client.scroll(
+            collection_name=COLLECTION,
+            scroll_filter=scroll_filter,
+            limit=256,
+            offset=offset,
+            with_payload=True,
+            with_vectors=False
+        )
+        points.extend(result)
+        if next_offset is None:
+            break
+        offset = next_offset
+    return sorted((p.payload for p in points), key=lambda p: p["chunk_index"])

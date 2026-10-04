@@ -18,6 +18,9 @@ Context Precision 逐段判斷」，跑完整份 15 題的總時間會比之前�
     python run_eval.py --env cloud --testset eval_testset_zen.json --category-id 3
     python run_eval.py --env local --testset eval_testset_zen.json --category-id 2 --report custom_name.json
 
+裁判（Faithfulness / Context Precision）看的是檢索段落的完整原文（API 回傳的 text 欄位），
+並固定 temperature=0。舊報表是用 120 字 snippet 判的，要比較請先用 rejudge_reports.py 重判。
+
 跑完會在同一個資料夾產生報表檔（未用 --report 指定的話，檔名依 env/testset/rerank/rewrite
 自動組出，不會互相覆蓋，也不用再手動想檔名）。
 
@@ -49,6 +52,20 @@ OLLAMA_URL = os.getenv("OLLAMA_URL", "http://100.89.23.28:11434")
 # 這是專門用來當「裁判」的小模型，判斷 Faithfulness / Context Precision 這種是非題，
 # 不用動用主力的 14b 模型，跟 rewrite_query 用同一個等級，省時間也省顯存
 DEFAULT_JUDGE_MODEL = "qwen3:8b"
+
+# 裁判固定 temperature=0 + 固定 seed：同一份輸入每次判決都一樣。
+# 舊版沒設定，Ollama 預設會隨機取樣，同一個答案重判可能得到不同結果，
+# 這也是 qwen3 兩次 baseline 分數不同（0.417 vs 0.333）的可能原因之一
+JUDGE_OPTIONS = {"temperature": 0, "seed": 42}
+
+
+def _source_text(s: dict) -> str:
+    """
+    裁判要看的段落內容：優先用完整原文 text，舊格式報表沒有 text 才退回 120 字 snippet。
+    舊版只用 snippet，導致生成模型看到完整 800 字、裁判只看到前 120 字，
+    答案裡出自第 121 字之後的內容全部被誤判成「編造」
+    """
+    return s.get("text") or s.get("snippet", "")
 # perplexity 用哪個模型跑，跟 API_URL 選的生成模型無關（perplexity 是裸問題不經 RAG），
 # 兩者對不上時（例如打雲端 Gemini 但這裡填 phi4）這個數字本來就沒有跨環境比較的意義，
 # 只在同一個 LLM_MODEL 前後測（比如微調前後）才有意義
@@ -190,7 +207,7 @@ async def check_faithfulness(question: str, answer: str, sources: list[dict], ju
         return None
 
     combined_sources = "\n\n".join(
-        f"[來源 {i+1}｜第 {s.get('page_number')} 頁]\n{s.get('snippet', '')}"
+        f"[來源 {i+1}｜第 {s.get('page_number')} 頁]\n{_source_text(s)}"
         for i, s in enumerate(sources)
     )
     prompt = f"""你是一個嚴格的事實查核員。請判斷「模型回答」裡的內容，
@@ -212,6 +229,7 @@ async def check_faithfulness(question: str, answer: str, sources: list[dict], ju
             "model": judge_model,
             "prompt": prompt,
             "stream": False,
+            "options": JUDGE_OPTIONS,
         })
         resp.raise_for_status()
         verdict_text = resp.json()["response"].strip()
@@ -252,7 +270,7 @@ async def check_context_precision(question: str, sources: list[dict], judge_mode
         return None
 
     numbered_chunks = "\n\n".join(
-        f"[段落 {i+1}]\n{s.get('snippet', '')}" for i, s in enumerate(sources)
+        f"[段落 {i+1}]\n{_source_text(s)}" for i, s in enumerate(sources)
     )
     prompt = f"""請判斷以下每一段參考資料，對回答這個問題是否有幫助、是否相關。
 
@@ -267,6 +285,7 @@ async def check_context_precision(question: str, sources: list[dict], judge_mode
             "model": judge_model,
             "prompt": prompt,
             "stream": False,
+            "options": JUDGE_OPTIONS,
         })
         resp.raise_for_status()
         verdict_text = resp.json()["response"].strip()
@@ -331,6 +350,8 @@ async def evaluate_one(case: dict, bleu, rouge, api_url: str, args) -> dict:
             case.get("expected_source"), result["sources"])
         # 存下實際回傳的來源，source_hit 對不上時可以回頭核對是不是差一頁
         row["returned_sources"] = result["sources"]
+        # 記錄這題裁判看到的是完整原文還是 120 字預覽，避免新舊報表混在一起比較
+        row["judge_context"] = "full_text" if all(s.get("text") for s in result["sources"]) else "snippet"
 
         # 這兩個指標都要額外呼叫 JUDGE_MODEL 當裁判，是這次整合進來、
         # 讓每題耗時明顯拉長的主要原因
@@ -372,6 +393,10 @@ def summarize(results: list[dict]) -> dict:
         "faithfulness_rate": rate_nested("faithfulness", "faithful"),
         "avg_context_precision": avg_nested("context_precision", "context_precision"),
         "avg_context_precision_flat": avg_nested("context_precision", "context_precision_flat"),
+        # 正常應該只有一種值；同時出現 snippet 跟 full_text 代表這份報表是新舊版本續跑混出來的，
+        # 數字不能直接拿來比較，要用 --force 整份重跑
+        "judge_context": sorted({r.get("judge_context", "snippet")
+                                 for r in results if r.get("category") != "out_of_scope"}),
     }
 
 
