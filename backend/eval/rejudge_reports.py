@@ -22,8 +22,8 @@
     python rejudge_reports.py --no-control                      # 只跑 full，時間減半
 
 輸出：
-- 每份報表旁邊產生 *_rejudged.json（原檔不動）
-- 全部跑完產生 rejudge_summary.md 總表
+- 讀 reports/ 底下的原始報表（原檔不動），結果寫到 rejudge/*_rejudged.json
+- 全部跑完產生 rejudge/rejudge_summary.md 總表
 可續跑：*_rejudged.json 裡已經判完的題目會直接跳過，中斷後重跑同一個指令即可。
 """
 import argparse
@@ -38,6 +38,8 @@ from qdrant_client.models import Filter, FieldCondition, MatchValue
 from run_eval import check_faithfulness, check_context_precision, DEFAULT_JUDGE_MODEL
 
 SCRIPT_DIR = Path(__file__).parent
+REPORT_DIR = SCRIPT_DIR / "reports"    # 原始報表（只讀不改）
+REJUDGE_DIR = SCRIPT_DIR / "rejudge"   # 重判結果、總表
 COLLECTION = "rag_documents"
 SNIPPET_LEN = 120  # 跟舊版 query.py 的 c["text"][:120] 一致
 
@@ -131,11 +133,11 @@ def build_summary(details: list[dict]) -> dict:
 
 
 async def rejudge_report(report_name: str, judge_model: str, with_control: bool) -> dict | None:
-    src_path = SCRIPT_DIR / report_name
+    src_path = REPORT_DIR / report_name
     if not src_path.exists():
         print(f"[跳過] 找不到 {report_name}")
         return None
-    out_path = src_path.with_name(src_path.stem + "_rejudged.json")
+    out_path = REJUDGE_DIR / (src_path.stem + "_rejudged.json")
 
     data = json.loads(src_path.read_text(encoding="utf-8"))
     done: dict[str, dict] = {}
@@ -202,7 +204,7 @@ def write_summary_md(results: dict[str, dict]) -> Path:
             f"{_fmt(s['faithfulness_full'])} | {_fmt(s['context_precision_old'])} | {_fmt(s['context_precision_control'])} | "
             f"{_fmt(s['context_precision_full'])} | {s['unmatched_sources']} |"
         )
-    path = SCRIPT_DIR / "rejudge_summary.md"
+    path = REJUDGE_DIR / "rejudge_summary.md"
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
     return path
 
@@ -214,6 +216,7 @@ async def main():
     parser.add_argument("--judge-model", default=DEFAULT_JUDGE_MODEL)
     args = parser.parse_args()
 
+    REJUDGE_DIR.mkdir(parents=True, exist_ok=True)
     targets = REPORTS if not args.only else [r for r in REPORTS if any(k in r for k in args.only)]
     for name in targets:
         await rejudge_report(name, args.judge_model, with_control=not args.no_control)
@@ -221,7 +224,7 @@ async def main():
     # 總表從磁碟上所有 *_rejudged.json 彙整，用 --only 分批跑也能拿到完整總表
     results = {}
     for name in REPORTS:
-        path = SCRIPT_DIR / name.replace(".json", "_rejudged.json")
+        path = REJUDGE_DIR / name.replace(".json", "_rejudged.json")
         if path.exists():
             results[name] = json.loads(path.read_text(encoding="utf-8"))["summary"]
 

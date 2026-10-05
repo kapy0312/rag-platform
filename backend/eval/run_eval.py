@@ -42,6 +42,11 @@ import evaluate
 
 SCRIPT_DIR = Path(__file__).parent
 
+# 資料夾分類（腳本本身留在 eval/ 根目錄，彼此會互相 import）：
+#   testsets/ 測試集、reports/ 評估報表、rejudge/ 重判結果、logs/ 執行記錄、tools/ 獨立小工具
+TESTSET_DIR = SCRIPT_DIR / "testsets"
+REPORT_DIR = SCRIPT_DIR / "reports"
+
 API_URLS = {
     "local": "http://127.0.0.1:8000/api/query",
     "cloud": "https://dokd4w6bwden.cloudfront.net/api/query",
@@ -402,7 +407,7 @@ def summarize(results: list[dict]) -> dict:
 
 def build_report_path(args) -> Path:
     if args.report:
-        return SCRIPT_DIR / args.report if not Path(args.report).is_absolute() else Path(args.report)
+        return REPORT_DIR / args.report if not Path(args.report).is_absolute() else Path(args.report)
 
     # 自動組檔名：env + testset 檔名（去掉 eval_testset_ 前綴跟 .json）+ 開關狀態，
     # 不再需要手動想檔名、也不會不小心覆蓋掉之前的報表
@@ -413,7 +418,7 @@ def build_report_path(args) -> Path:
         parts.append("rerank")
     if args.rewrite:
         parts.append("rewrite")
-    return SCRIPT_DIR / f"eval_report_{'_'.join(parts)}.json"
+    return REPORT_DIR / f"eval_report_{'_'.join(parts)}.json"
 
 
 def parse_args():
@@ -421,7 +426,7 @@ def parse_args():
     parser.add_argument("--env", choices=["local", "cloud"], default="local",
                         help="打本機 uvicorn 還是雲端 CloudFront（預設 local）")
     parser.add_argument("--testset", default="eval_testset_zen.json",
-                        help="測試集檔名，相對於 eval/ 資料夾（預設 eval_testset_zen.json）")
+                        help="測試集檔名，放在 eval/testsets/ 底下（預設 eval_testset_zen.json）")
     parser.add_argument("--category-id", type=int, default=None,
                         help="覆蓋測試集裡每一題的 category_id，不用手動改 JSON 檔案本身；"
                         "不指定的話沿用測試集裡原本寫的值")
@@ -430,7 +435,7 @@ def parse_args():
     parser.add_argument("--rewrite", action="store_true",
                         help="開啟 query rewriting（預設關閉）")
     parser.add_argument("--report", default=None,
-                        help="輸出報表檔名，不指定的話依 env/testset/開關 自動組出，不會覆蓋既有報表")
+                        help="輸出報表檔名（存到 eval/reports/），不指定的話依 env/testset/開關 自動組出，不會覆蓋既有報表")
     parser.add_argument("--llm-model", default=DEFAULT_LLM_MODEL,
                         help=f"perplexity 用的模型（預設 {DEFAULT_LLM_MODEL}），"
                         "跟 API_URL 實際生成用的模型無關，兩者對不上時這個數字沒有跨環境比較意義")
@@ -444,10 +449,11 @@ def parse_args():
 async def main():
     args = parse_args()
     api_url = API_URLS[args.env]
-    testset_path = SCRIPT_DIR / \
+    testset_path = TESTSET_DIR / \
         args.testset if not Path(
             args.testset).is_absolute() else Path(args.testset)
     report_path = build_report_path(args)
+    report_path.parent.mkdir(parents=True, exist_ok=True)
 
     testset = json.loads(testset_path.read_text(encoding="utf-8"))
 

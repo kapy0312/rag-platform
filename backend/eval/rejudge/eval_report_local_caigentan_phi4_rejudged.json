@@ -1,0 +1,1793 @@
+{
+  "summary": {
+    "judged_cases": 12,
+    "unmatched_sources": 0,
+    "faithfulness_old": 0.25,
+    "faithfulness_control": 0.3333333333333333,
+    "faithfulness_full": 0.9166666666666666,
+    "context_precision_old": 0.5091435185185186,
+    "context_precision_control": 0.5391203703703704,
+    "context_precision_full": 0.8633101851851851
+  },
+  "details": [
+    {
+      "id": "q001",
+      "category": "direct_fact",
+      "question": "這本電子書企劃的核心定位是什麼？",
+      "generated_answer": "這本電子書企劃的核心定位，是打造一本幫助讀者在睡前五分鐘，透過短暫閱讀來沉澱心靈、練習認知解離（Cognitive Defusion）的床頭書。本書旨在為現代專業人士提供一種情緒穩定的操作手冊，幫助他們在睡前放鬆心靈、減少焦慮，並在日常生活中實踐《菜根譚》所傳達的智慧與哲理。",
+      "bleu": 0.26517864393440305,
+      "rouge_l": 0.4666666666666667,
+      "source_hit": true,
+      "mrr": 1.0,
+      "returned_sources": [
+        {
+          "filename": "b40bd868-fe07-4a2a-8393-452cb08fa097.pdf",
+          "original_name": "菜根譚-AI整理筆記.pdf",
+          "page_number": 1,
+          "snippet": "《夜讀菜根譚：放下焦慮的五分鐘正念指南》\n電子書企劃與深度轉譯報告\n一、企劃背景與核心洞察\n現代社會的專業人士正處於一個「過度連接」與「注意力透支」的時代。白天的職場猶如無休止的\n角鬥場，夜晚的床鋪則往往淪為反芻焦慮（Rumination）"
+        },
+        {
+          "filename": "b40bd868-fe07-4a2a-8393-452cb08fa097.pdf",
+          "original_name": "菜根譚-AI整理筆記.pdf",
+          "page_number": 10,
+          "snippet": "面新聞宛如「疾風\n怒雨」，讓人們的心理長期處於「戚戚」的恐慌狀態。長期的皮質醇分泌過高，不僅損害免疫系\n統，更會扼殺創造力與生活品質。這句話是一記溫柔的當頭棒喝：無論外在環境多麼嚴峻，保持內\n心的「喜神」（正向情緒與幽默感）是活下去的必需品"
+        },
+        {
+          "filename": "b40bd868-fe07-4a2a-8393-452cb08fa097.pdf",
+          "original_name": "菜根譚-AI整理筆記.pdf",
+          "page_number": 10,
+          "snippet": "現場、在充滿摩擦的人際關係中，尋求即時的正念覺察與情緒抽\n離，這賦予了本書極高的落地實用價值。\n製作與推廣建議\n排版原則：嚴格遵循極簡主義，避免冗長密集的文字區塊，每一頁僅呈現一則金句與其解析，保\n留大量留白，以降低睡前閱讀的視覺負擔。\n多"
+        },
+        {
+          "filename": "b40bd868-fe07-4a2a-8393-452cb08fa097.pdf",
+          "original_name": "菜根譚-AI整理筆記.pdf",
+          "page_number": 3,
+          "snippet": "妄始分明\n夜深人靜，獨坐觀心，始覺妄窮而真獨露，每於此中得大機趣。既覺真現而妄難逃，又於此中\n得大慚忸。\n——《菜根譚・前集》\n白話新解：在夜深人靜時，一個人獨自坐下來觀察自己的內心，才會發現白天那些紛亂的妄想與執\n念都褪去了，真實的自我終"
+        },
+        {
+          "filename": "b40bd868-fe07-4a2a-8393-452cb08fa097.pdf",
+          "original_name": "菜根譚-AI整理筆記.pdf",
+          "page_number": 5,
+          "snippet": "了維持高額的房貸、車貸與奢侈的生活方式，不得不忍受有毒的工作環境，甚至在職場上違背\n良心、對上級卑躬屈膝。真正的自由，往往建立在對物質慾望的克制上。當一個人的生活需求降到\n最低，不再被名牌與消費主義綁架時，他便擁有了對不合理要求說「不」的底"
+        }
+      ],
+      "faithfulness": {
+        "faithful": false,
+        "verdict_raw": "可能編造  \n模型回答中提到的「認知解離（Cognitive Defusion）」與「情緒穩定的操作手冊」等具體概念，並未在參考段落中出現，屬於編造的內容。"
+      },
+      "context_precision": {
+        "context_precision": 0.8333333333333333,
+        "context_precision_flat": 0.4,
+        "relevant_count": 2,
+        "total": 5,
+        "per_chunk": [
+          {
+            "page_number": 1,
+            "relevant": true
+          },
+          {
+            "page_number": 10,
+            "relevant": false
+          },
+          {
+            "page_number": 10,
+            "relevant": true
+          },
+          {
+            "page_number": 3,
+            "relevant": false
+          },
+          {
+            "page_number": 5,
+            "relevant": false
+          }
+        ],
+        "verdict_raw": "段落1：相關  \n段落2：不相關  \n段落3：相關  \n段落4：不相關  \n段落5：不相關"
+      },
+      "perplexity": 1.3349021641085954,
+      "elapsed_sec": 111.4,
+      "rejudge": {
+        "unmatched_sources": 0,
+        "faithfulness_full": {
+          "faithful": true,
+          "verdict_raw": "有憑有據  \n模型回答的內容完全基於參考段落中明確提及的資訊，包括核心定位（睡前五分鐘短暫閱讀、認知解離）、目標群（現代專業人士）、功能（情緒穩定操作手冊）與《菜根譚》哲理的現代應用，均能在來源1的「核心定位」段落及相關延伸說明中找到直接依據，未加入參考段落未提及的細節或編造內容。"
+        },
+        "context_precision_full": {
+          "context_precision": 1.0,
+          "context_precision_flat": 0.2,
+          "relevant_count": 1,
+          "total": 5,
+          "per_chunk": [
+            {
+              "page_number": 1,
+              "relevant": true
+            },
+            {
+              "page_number": 10,
+              "relevant": false
+            },
+            {
+              "page_number": 10,
+              "relevant": false
+            },
+            {
+              "page_number": 3,
+              "relevant": false
+            },
+            {
+              "page_number": 5,
+              "relevant": false
+            }
+          ],
+          "verdict_raw": "段落1：相關  \n段落2：不相關  \n段落3：不相關  \n段落4：不相關  \n段落5：不相關"
+        },
+        "faithfulness_control": {
+          "faithful": false,
+          "verdict_raw": "可能編造  \n模型回答中提到的「認知解離（Cognitive Defusion）」與「情緒穩定的操作手冊」等具體概念，並未在參考段落中出現，屬於編造內容。"
+        },
+        "context_precision_control": {
+          "context_precision": 1.0,
+          "context_precision_flat": 0.2,
+          "relevant_count": 1,
+          "total": 5,
+          "per_chunk": [
+            {
+              "page_number": 1,
+              "relevant": true
+            },
+            {
+              "page_number": 10,
+              "relevant": false
+            },
+            {
+              "page_number": 10,
+              "relevant": false
+            },
+            {
+              "page_number": 3,
+              "relevant": false
+            },
+            {
+              "page_number": 5,
+              "relevant": false
+            }
+          ],
+          "verdict_raw": "段落1：相關  \n段落2：不相關  \n段落3：不相關  \n段落4：不相關  \n段落5：不相關"
+        }
+      }
+    },
+    {
+      "id": "q002",
+      "category": "colloquial_rephrase",
+      "question": "這本書是設計給什麼時候看的？看了會有什麼效果？",
+      "generated_answer": "這本書是設計給**睡前五分鐘**閱讀的，作為一種幫助讀者在睡前進行心靈沉澱與情緒穩定的「床頭書」。\n\n看了這本書後，讀者可以達到以下效果：\n1. **切斷對日間未完成事項的焦慮迴路**，清空大腦內存，幫助**安穩入眠**。\n2. **建立不受外界評價與物質波動影響的內在價值錨點**，回歸平淡，提升**情緒穩定性**。\n3. **在充滿摩擦的人際關係與高壓工作現場**中，進行**正念覺察與情緒抽離**，達到**心理療癒與內在平衡**。\n4. **透過短暫的閱讀與靜心反思**，練習**認知解離**，進而**降低精神內耗**，提升生活品質與創造力。",
+      "bleu": 0.05391833965483223,
+      "rouge_l": 0.15434083601286172,
+      "source_hit": true,
+      "mrr": 1.0,
+      "returned_sources": [
+        {
+          "filename": "b40bd868-fe07-4a2a-8393-452cb08fa097.pdf",
+          "original_name": "菜根譚-AI整理筆記.pdf",
+          "page_number": 1,
+          "snippet": "《夜讀菜根譚：放下焦慮的五分鐘正念指南》\n電子書企劃與深度轉譯報告\n一、企劃背景與核心洞察\n現代社會的專業人士正處於一個「過度連接」與「注意力透支」的時代。白天的職場猶如無休止的\n角鬥場，夜晚的床鋪則往往淪為反芻焦慮（Rumination）"
+        },
+        {
+          "filename": "b40bd868-fe07-4a2a-8393-452cb08fa097.pdf",
+          "original_name": "菜根譚-AI整理筆記.pdf",
+          "page_number": 10,
+          "snippet": "現場、在充滿摩擦的人際關係中，尋求即時的正念覺察與情緒抽\n離，這賦予了本書極高的落地實用價值。\n製作與推廣建議\n排版原則：嚴格遵循極簡主義，避免冗長密集的文字區塊，每一頁僅呈現一則金句與其解析，保\n留大量留白，以降低睡前閱讀的視覺負擔。\n多"
+        },
+        {
+          "filename": "b40bd868-fe07-4a2a-8393-452cb08fa097.pdf",
+          "original_name": "菜根譚-AI整理筆記.pdf",
+          "page_number": 3,
+          "snippet": "妄始分明\n夜深人靜，獨坐觀心，始覺妄窮而真獨露，每於此中得大機趣。既覺真現而妄難逃，又於此中\n得大慚忸。\n——《菜根譚・前集》\n白話新解：在夜深人靜時，一個人獨自坐下來觀察自己的內心，才會發現白天那些紛亂的妄想與執\n念都褪去了，真實的自我終"
+        },
+        {
+          "filename": "b40bd868-fe07-4a2a-8393-452cb08fa097.pdf",
+          "original_name": "菜根譚-AI整理筆記.pdf",
+          "page_number": 10,
+          "snippet": "面新聞宛如「疾風\n怒雨」，讓人們的心理長期處於「戚戚」的恐慌狀態。長期的皮質醇分泌過高，不僅損害免疫系\n統，更會扼殺創造力與生活品質。這句話是一記溫柔的當頭棒喝：無論外在環境多麼嚴峻，保持內\n心的「喜神」（正向情緒與幽默感）是活下去的必需品"
+        },
+        {
+          "filename": "b40bd868-fe07-4a2a-8393-452cb08fa097.pdf",
+          "original_name": "菜根譚-AI整理筆記.pdf",
+          "page_number": 9,
+          "snippet": "思，忙處要有悠閒的趣味。\n——《菜根譚・前集》\n白話新解：天地看似寂靜不動，但孕育萬物的氣機卻沒有一刻停止運作；日月晝夜不斷地奔波運\n轉，但它們的光明本質卻萬古不變。因此，一個有修養的人，在清閒安逸的時候要保持警惕與上進\n的心思，而在極度忙"
+        }
+      ],
+      "faithfulness": {
+        "faithful": false,
+        "verdict_raw": "可能編造  \n理由：模型回答中提到的「認知解離」與「降低精神內耗」等概念，以及「提升生活品質與創造力」的具體效果，均未在參考段落中明確提及，屬於編造內容。"
+      },
+      "context_precision": {
+        "context_precision": 1.0,
+        "context_precision_flat": 0.6,
+        "relevant_count": 3,
+        "total": 5,
+        "per_chunk": [
+          {
+            "page_number": 1,
+            "relevant": true
+          },
+          {
+            "page_number": 10,
+            "relevant": true
+          },
+          {
+            "page_number": 3,
+            "relevant": true
+          },
+          {
+            "page_number": 10,
+            "relevant": false
+          },
+          {
+            "page_number": 9,
+            "relevant": false
+          }
+        ],
+        "verdict_raw": "段落1：相關  \n段落2：相關  \n段落3：相關  \n段落4：不相關  \n段落5：不相關"
+      },
+      "perplexity": 1.3404037886845088,
+      "elapsed_sec": 129.4,
+      "rejudge": {
+        "unmatched_sources": 0,
+        "faithfulness_full": {
+          "faithful": true,
+          "verdict_raw": "有憑有據  \n模型回答的所有內容均能在參考段落中找到直接依據，例如「睡前五分鐘」的設計定位、切斷焦慮迴路、建立內在價值錨點、正念覺察與情緒抽離等效果，均與參考文獻中的描述完全一致，無編造成分。"
+        },
+        "context_precision_full": {
+          "context_precision": 1.0,
+          "context_precision_flat": 1.0,
+          "relevant_count": 5,
+          "total": 5,
+          "per_chunk": [
+            {
+              "page_number": 1,
+              "relevant": true
+            },
+            {
+              "page_number": 10,
+              "relevant": true
+            },
+            {
+              "page_number": 3,
+              "relevant": true
+            },
+            {
+              "page_number": 10,
+              "relevant": true
+            },
+            {
+              "page_number": 9,
+              "relevant": true
+            }
+          ],
+          "verdict_raw": "段落1：相關  \n段落2：相關  \n段落3：相關  \n段落4：相關  \n段落5：相關"
+        },
+        "faithfulness_control": {
+          "faithful": false,
+          "verdict_raw": "可能編造  \n理由：模型回答中提到的「切斷對日間未完成事項的焦慮迴路」、「認知解離」、「降低精神內耗」等具體概念，以及「內在價值錨點」、「回歸平淡」等抽象表述，均未在參考段落中明確出現，屬於推論或編造的內容。"
+        },
+        "context_precision_control": {
+          "context_precision": 1.0,
+          "context_precision_flat": 1.0,
+          "relevant_count": 5,
+          "total": 5,
+          "per_chunk": [
+            {
+              "page_number": 1,
+              "relevant": true
+            },
+            {
+              "page_number": 10,
+              "relevant": true
+            },
+            {
+              "page_number": 3,
+              "relevant": true
+            },
+            {
+              "page_number": 10,
+              "relevant": true
+            },
+            {
+              "page_number": 9,
+              "relevant": true
+            }
+          ],
+          "verdict_raw": "段落1：相關  \n段落2：相關  \n段落3：相關  \n段落4：相關  \n段落5：相關"
+        }
+      }
+    },
+    {
+      "id": "q003",
+      "category": "direct_fact",
+      "question": "《菜根譚》作者洪應明早年跟晚年的人生際遇分別是什麼？",
+      "generated_answer": "根據參考資料，洪應明早年熱衷功名，晚年則歸隱山林。他經歷了世事滄桑後，將人生的體悟熬煮成《菜根譚》這部文字簡練、意旨深遠的語錄。",
+      "bleu": 0.33431014320157365,
+      "rouge_l": 0.6481481481481481,
+      "source_hit": true,
+      "mrr": 1.0,
+      "returned_sources": [
+        {
+          "filename": "b40bd868-fe07-4a2a-8393-452cb08fa097.pdf",
+          "original_name": "菜根譚-AI整理筆記.pdf",
+          "page_number": 1,
+          "snippet": "《夜讀菜根譚：放下焦慮的五分鐘正念指南》\n電子書企劃與深度轉譯報告\n一、企劃背景與核心洞察\n現代社會的專業人士正處於一個「過度連接」與「注意力透支」的時代。白天的職場猶如無休止的\n角鬥場，夜晚的床鋪則往往淪為反芻焦慮（Rumination）"
+        },
+        {
+          "filename": "b40bd868-fe07-4a2a-8393-452cb08fa097.pdf",
+          "original_name": "菜根譚-AI整理筆記.pdf",
+          "page_number": 10,
+          "snippet": "現場、在充滿摩擦的人際關係中，尋求即時的正念覺察與情緒抽\n離，這賦予了本書極高的落地實用價值。\n製作與推廣建議\n排版原則：嚴格遵循極簡主義，避免冗長密集的文字區塊，每一頁僅呈現一則金句與其解析，保\n留大量留白，以降低睡前閱讀的視覺負擔。\n多"
+        },
+        {
+          "filename": "b40bd868-fe07-4a2a-8393-452cb08fa097.pdf",
+          "original_name": "菜根譚-AI整理筆記.pdf",
+          "page_number": 3,
+          "snippet": "妄始分明\n夜深人靜，獨坐觀心，始覺妄窮而真獨露，每於此中得大機趣。既覺真現而妄難逃，又於此中\n得大慚忸。\n——《菜根譚・前集》\n白話新解：在夜深人靜時，一個人獨自坐下來觀察自己的內心，才會發現白天那些紛亂的妄想與執\n念都褪去了，真實的自我終"
+        },
+        {
+          "filename": "b40bd868-fe07-4a2a-8393-452cb08fa097.pdf",
+          "original_name": "菜根譚-AI整理筆記.pdf",
+          "page_number": 10,
+          "snippet": "面新聞宛如「疾風\n怒雨」，讓人們的心理長期處於「戚戚」的恐慌狀態。長期的皮質醇分泌過高，不僅損害免疫系\n統，更會扼殺創造力與生活品質。這句話是一記溫柔的當頭棒喝：無論外在環境多麼嚴峻，保持內\n心的「喜神」（正向情緒與幽默感）是活下去的必需品"
+        },
+        {
+          "filename": "b40bd868-fe07-4a2a-8393-452cb08fa097.pdf",
+          "original_name": "菜根譚-AI整理筆記.pdf",
+          "page_number": 4,
+          "snippet": "或者期待已久的升遷機會被同儕奪走時，內心難免翻江倒海。然而，金融市場的牛\n熊交替、職場的高低起伏，就如同大自然的「花開花落、雲卷雲舒」一樣，是不可抗拒的週期規\n律。學會把時間維度拉長，不因一時的波動而亂了陣腳。真正的高手，是能在劇烈波動的得"
+        }
+      ],
+      "faithfulness": {
+        "faithful": false,
+        "verdict_raw": "可能編造  \n理由：參考段落未提及洪應明早年或晚年的具體人生際遇，所有內容皆圍繞《菜根譚》的文本解析與現代生活應用，無任何關於洪應明個人經歷的記載。"
+      },
+      "context_precision": {
+        "context_precision": 0.0,
+        "context_precision_flat": 0.0,
+        "relevant_count": 0,
+        "total": 5,
+        "per_chunk": [
+          {
+            "page_number": 1,
+            "relevant": false
+          },
+          {
+            "page_number": 10,
+            "relevant": false
+          },
+          {
+            "page_number": 3,
+            "relevant": false
+          },
+          {
+            "page_number": 10,
+            "relevant": false
+          },
+          {
+            "page_number": 4,
+            "relevant": false
+          }
+        ],
+        "verdict_raw": "段落1：不相關  \n段落2：不相關  \n段落3：不相關  \n段落4：不相關  \n段落5：不相關"
+      },
+      "perplexity": 1.3903073798746768,
+      "elapsed_sec": 116.4,
+      "rejudge": {
+        "unmatched_sources": 0,
+        "faithfulness_full": {
+          "faithful": true,
+          "verdict_raw": "有憑有據  \n模型回答中提到的洪應明早年熱衷功名、晚年歸隱山林，以及將人生體悟寫成《菜根譚》的內容，均直接來自參考段落中「洪應明（號還初道人）早年熱衷功名，晚年歸隱山林」及「歷經世事滄桑後，將人生的酸甜苦辣熬煮成這部文字簡練、意旨深遠的語錄」等明確記載，未添加未提及的細節或編造內容。"
+        },
+        "context_precision_full": {
+          "context_precision": 1.0,
+          "context_precision_flat": 0.4,
+          "relevant_count": 2,
+          "total": 5,
+          "per_chunk": [
+            {
+              "page_number": 1,
+              "relevant": true
+            },
+            {
+              "page_number": 10,
+              "relevant": true
+            },
+            {
+              "page_number": 3,
+              "relevant": false
+            },
+            {
+              "page_number": 10,
+              "relevant": false
+            },
+            {
+              "page_number": 4,
+              "relevant": false
+            }
+          ],
+          "verdict_raw": "段落1：相關  \n段落2：相關  \n段落3：不相關  \n段落4：不相關  \n段落5：不相關"
+        },
+        "faithfulness_control": {
+          "faithful": false,
+          "verdict_raw": "可能編造  \n模型回答中提到的「洪應明早年熱衷功名，晚年歸隱山林」及「將人生體悟熬煮成《菜根譚》」等具體細節，均未在參考段落中出現，參考段落僅提及《菜根譚》的內容與哲理，未涉及洪應明個人生平際遇。"
+        },
+        "context_precision_control": {
+          "context_precision": 0.0,
+          "context_precision_flat": 0.0,
+          "relevant_count": 0,
+          "total": 5,
+          "per_chunk": [
+            {
+              "page_number": 1,
+              "relevant": false
+            },
+            {
+              "page_number": 10,
+              "relevant": false
+            },
+            {
+              "page_number": 3,
+              "relevant": false
+            },
+            {
+              "page_number": 10,
+              "relevant": false
+            },
+            {
+              "page_number": 4,
+              "relevant": false
+            }
+          ],
+          "verdict_raw": "段落1：不相關  \n段落2：不相關  \n段落3：不相關  \n段落4：不相關  \n段落5：不相關"
+        }
+      }
+    },
+    {
+      "id": "q004",
+      "category": "colloquial_rephrase",
+      "question": "寫《菜根譚》的人年輕時候跟老了之後，過的生活一樣嗎？",
+      "generated_answer": "根據提供的資料，並未提及寫《菜根譚》的作者洪應明年輕時與年老後的生活狀態是否有差異。因此，無法根據現有資料回答此問題。",
+      "bleu": 0.0,
+      "rouge_l": 0.19801980198019803,
+      "source_hit": false,
+      "mrr": 0.0,
+      "returned_sources": [
+        {
+          "filename": "b40bd868-fe07-4a2a-8393-452cb08fa097.pdf",
+          "original_name": "菜根譚-AI整理筆記.pdf",
+          "page_number": 9,
+          "snippet": "思，忙處要有悠閒的趣味。\n——《菜根譚・前集》\n白話新解：天地看似寂靜不動，但孕育萬物的氣機卻沒有一刻停止運作；日月晝夜不斷地奔波運\n轉，但它們的光明本質卻萬古不變。因此，一個有修養的人，在清閒安逸的時候要保持警惕與上進\n的心思，而在極度忙"
+        },
+        {
+          "filename": "b40bd868-fe07-4a2a-8393-452cb08fa097.pdf",
+          "original_name": "菜根譚-AI整理筆記.pdf",
+          "page_number": 5,
+          "snippet": "人，至人只是常。\n——《菜根譚・前集》\n白話新解：那些過度濃烈、油膩、辛辣和甜膩的食物，並不是事物真正的味道，真正的美味其實是\n清淡回甘；那些表現得怪異、喜歡刻意標新立異、展現神奇才華的人，並不是真正修養到家的高\n人，真正有大智慧的人，外表"
+        },
+        {
+          "filename": "b40bd868-fe07-4a2a-8393-452cb08fa097.pdf",
+          "original_name": "菜根譚-AI整理筆記.pdf",
+          "page_number": 3,
+          "snippet": "妄始分明\n夜深人靜，獨坐觀心，始覺妄窮而真獨露，每於此中得大機趣。既覺真現而妄難逃，又於此中\n得大慚忸。\n——《菜根譚・前集》\n白話新解：在夜深人靜時，一個人獨自坐下來觀察自己的內心，才會發現白天那些紛亂的妄想與執\n念都褪去了，真實的自我終"
+        },
+        {
+          "filename": "b40bd868-fe07-4a2a-8393-452cb08fa097.pdf",
+          "original_name": "菜根譚-AI整理筆記.pdf",
+          "page_number": 10,
+          "snippet": "現場、在充滿摩擦的人際關係中，尋求即時的正念覺察與情緒抽\n離，這賦予了本書極高的落地實用價值。\n製作與推廣建議\n排版原則：嚴格遵循極簡主義，避免冗長密集的文字區塊，每一頁僅呈現一則金句與其解析，保\n留大量留白，以降低睡前閱讀的視覺負擔。\n多"
+        },
+        {
+          "filename": "b40bd868-fe07-4a2a-8393-452cb08fa097.pdf",
+          "original_name": "菜根譚-AI整理筆記.pdf",
+          "page_number": 4,
+          "snippet": "或者期待已久的升遷機會被同儕奪走時，內心難免翻江倒海。然而，金融市場的牛\n熊交替、職場的高低起伏，就如同大自然的「花開花落、雲卷雲舒」一樣，是不可抗拒的週期規\n律。學會把時間維度拉長，不因一時的波動而亂了陣腳。真正的高手，是能在劇烈波動的得"
+        }
+      ],
+      "faithfulness": {
+        "faithful": true,
+        "verdict_raw": "有憑有據  \n模型回答正確指出參考段落未提及洪應明年輕與年老生活狀態的差異，所有內容均基於參考資料，未編造或添加未提及細節。"
+      },
+      "context_precision": {
+        "context_precision": 0.0,
+        "context_precision_flat": 0.0,
+        "relevant_count": 0,
+        "total": 5,
+        "per_chunk": [
+          {
+            "page_number": 9,
+            "relevant": false
+          },
+          {
+            "page_number": 5,
+            "relevant": false
+          },
+          {
+            "page_number": 3,
+            "relevant": false
+          },
+          {
+            "page_number": 10,
+            "relevant": false
+          },
+          {
+            "page_number": 4,
+            "relevant": false
+          }
+        ],
+        "verdict_raw": "段落1：不相關  \n段落2：不相關  \n段落3：不相關  \n段落4：不相關  \n段落5：不相關"
+      },
+      "perplexity": 1.5533443090522188,
+      "elapsed_sec": 114.4,
+      "rejudge": {
+        "unmatched_sources": 0,
+        "faithfulness_full": {
+          "faithful": true,
+          "verdict_raw": "有憑有據  \n模型回答正確指出參考段落未提及洪應明年輕與年老生活狀態的差異，所有內容均基於參考資料，未編造或添加未提及的細節。"
+        },
+        "context_precision_full": {
+          "context_precision": 0.0,
+          "context_precision_flat": 0.0,
+          "relevant_count": 0,
+          "total": 5,
+          "per_chunk": [
+            {
+              "page_number": 9,
+              "relevant": false
+            },
+            {
+              "page_number": 5,
+              "relevant": false
+            },
+            {
+              "page_number": 3,
+              "relevant": false
+            },
+            {
+              "page_number": 10,
+              "relevant": false
+            },
+            {
+              "page_number": 4,
+              "relevant": false
+            }
+          ],
+          "verdict_raw": "段落1：不相關  \n段落2：不相關  \n段落3：不相關  \n段落4：不相關  \n段落5：不相關"
+        },
+        "faithfulness_control": {
+          "faithful": true,
+          "verdict_raw": "有憑有據  \n理由：參考段落僅提供《菜根譚》的句子與白話解釋，未提及洪應明個人年輕與年老的生活狀態，模型回答基於現有資料正確指出無法回答此問題，未加入未提及的細節或編造內容。"
+        },
+        "context_precision_control": {
+          "context_precision": 0.0,
+          "context_precision_flat": 0.0,
+          "relevant_count": 0,
+          "total": 5,
+          "per_chunk": [
+            {
+              "page_number": 9,
+              "relevant": false
+            },
+            {
+              "page_number": 5,
+              "relevant": false
+            },
+            {
+              "page_number": 3,
+              "relevant": false
+            },
+            {
+              "page_number": 10,
+              "relevant": false
+            },
+            {
+              "page_number": 4,
+              "relevant": false
+            }
+          ],
+          "verdict_raw": "段落1：不相關  \n段落2：不相關  \n段落3：不相關  \n段落4：不相關  \n段落5：不相關"
+        }
+      }
+    },
+    {
+      "id": "q005",
+      "category": "direct_fact",
+      "question": "「風過不留聲，事去心隨空」這句話，報告裡對應到現代心理學的哪個概念？",
+      "generated_answer": "這句話對應到現代心理學中的「認知解離」（Cognitive Disconnection）概念。報告中提到，「事去而心隨空」正是現代認知行為療法中的「認知解離」，即把未回覆的訊息留在辦公室，不讓白天的紛擾霸佔夜晚的床鋪。",
+      "bleu": 0.32689204089740104,
+      "rouge_l": 0.46783625730994155,
+      "source_hit": true,
+      "mrr": 0.5,
+      "returned_sources": [
+        {
+          "filename": "b40bd868-fe07-4a2a-8393-452cb08fa097.pdf",
+          "original_name": "菜根譚-AI整理筆記.pdf",
+          "page_number": 1,
+          "snippet": "股市波動、績效考核、晉升\n比較之內耗\n寵辱不驚，看透週期\n（去中心化與長線思\n維）\n建立不受外界評價與物質波\n動影響的內在價值錨點，回\n歸平淡\n第三章：職場\n零和博弈的破\n局\n辦公室政治、同儕競爭、資\n源搶奪、防禦性焦慮\n讓步為高，分享光環"
+        },
+        {
+          "filename": "b40bd868-fe07-4a2a-8393-452cb08fa097.pdf",
+          "original_name": "菜根譚-AI整理筆記.pdf",
+          "page_number": 2,
+          "snippet": "，就像吹過竹林的狂風。許多人在風停\n（下班）後，心裡還在「沙沙作響」，不斷重播那些畫面。這句話提醒著大眾，大腦的運作機制應\n該像竹林與寒潭，允許事情發生並做出反應，但在事情結束後，必須主動切斷情緒的連結。「事去\n而心隨空」正是現代認知行為療"
+        },
+        {
+          "filename": "b40bd868-fe07-4a2a-8393-452cb08fa097.pdf",
+          "original_name": "菜根譚-AI整理筆記.pdf",
+          "page_number": 3,
+          "snippet": "生的悔悟與空虛感，提前拿到「面對誘惑」的當下來破除痴迷，那麼本性就會安\n定，一切行為自然端正無誤。\n現代生活應用：這是一種極高階的「預見性認知療法」。現代社會充滿了衝動消費、暴飲暴食與短\n暫的感官刺激。當人們在深夜網購下單，或是為了緩解焦慮"
+        },
+        {
+          "filename": "b40bd868-fe07-4a2a-8393-452cb08fa097.pdf",
+          "original_name": "菜根譚-AI整理筆記.pdf",
+          "page_number": 10,
+          "snippet": "面新聞宛如「疾風\n怒雨」，讓人們的心理長期處於「戚戚」的恐慌狀態。長期的皮質醇分泌過高，不僅損害免疫系\n統，更會扼殺創造力與生活品質。這句話是一記溫柔的當頭棒喝：無論外在環境多麼嚴峻，保持內\n心的「喜神」（正向情緒與幽默感）是活下去的必需品"
+        },
+        {
+          "filename": "b40bd868-fe07-4a2a-8393-452cb08fa097.pdf",
+          "original_name": "菜根譚-AI整理筆記.pdf",
+          "page_number": 9,
+          "snippet": "思，忙處要有悠閒的趣味。\n——《菜根譚・前集》\n白話新解：天地看似寂靜不動，但孕育萬物的氣機卻沒有一刻停止運作；日月晝夜不斷地奔波運\n轉，但它們的光明本質卻萬古不變。因此，一個有修養的人，在清閒安逸的時候要保持警惕與上進\n的心思，而在極度忙"
+        }
+      ],
+      "faithfulness": {
+        "faithful": false,
+        "verdict_raw": "可能編造  \n模型回答中提到「把未回覆的訊息留在辦公室，不讓白天的紛擾霸佔夜晚的床鋪」的細節，並未在參考段落中出現，屬編造內容。"
+      },
+      "context_precision": {
+        "context_precision": 0.6388888888888888,
+        "context_precision_flat": 0.6,
+        "relevant_count": 3,
+        "total": 5,
+        "per_chunk": [
+          {
+            "page_number": 1,
+            "relevant": false
+          },
+          {
+            "page_number": 2,
+            "relevant": true
+          },
+          {
+            "page_number": 3,
+            "relevant": true
+          },
+          {
+            "page_number": 10,
+            "relevant": true
+          },
+          {
+            "page_number": 9,
+            "relevant": false
+          }
+        ],
+        "verdict_raw": "段落1：不相關  \n段落2：相關  \n段落3：相關  \n段落4：相關  \n段落5：不相關"
+      },
+      "perplexity": 1.4777822709179156,
+      "elapsed_sec": 109.2,
+      "rejudge": {
+        "unmatched_sources": 0,
+        "faithfulness_full": {
+          "faithful": true,
+          "verdict_raw": "有憑有據  \n模型回答中提到的「認知解離」概念，直接來自參考段落[來源 1｜第 1 頁]的明確說明，且未添加任何參考段落未提及的細節或編造內容。"
+        },
+        "context_precision_full": {
+          "context_precision": 0.9166666666666666,
+          "context_precision_flat": 0.6,
+          "relevant_count": 3,
+          "total": 5,
+          "per_chunk": [
+            {
+              "page_number": 1,
+              "relevant": true
+            },
+            {
+              "page_number": 2,
+              "relevant": true
+            },
+            {
+              "page_number": 3,
+              "relevant": false
+            },
+            {
+              "page_number": 10,
+              "relevant": true
+            },
+            {
+              "page_number": 9,
+              "relevant": false
+            }
+          ],
+          "verdict_raw": "段落1：相關  \n段落2：相關  \n段落3：不相關  \n段落4：相關  \n段落5：不相關"
+        },
+        "faithfulness_control": {
+          "faithful": false,
+          "verdict_raw": "可能編造  \n模型回答中提到「把未回覆的訊息留在辦公室，不讓白天的紛擾霸佔夜晚的床鋪」的具體細節，並未在參考段落中出現，屬於編造內容。"
+        },
+        "context_precision_control": {
+          "context_precision": 0.6388888888888888,
+          "context_precision_flat": 0.6,
+          "relevant_count": 3,
+          "total": 5,
+          "per_chunk": [
+            {
+              "page_number": 1,
+              "relevant": false
+            },
+            {
+              "page_number": 2,
+              "relevant": true
+            },
+            {
+              "page_number": 3,
+              "relevant": true
+            },
+            {
+              "page_number": 10,
+              "relevant": true
+            },
+            {
+              "page_number": 9,
+              "relevant": false
+            }
+          ],
+          "verdict_raw": "段落1：不相關  \n段落2：相關  \n段落3：相關  \n段落4：相關  \n段落5：不相關"
+        }
+      }
+    },
+    {
+      "id": "q006",
+      "category": "direct_fact",
+      "question": "第三章「留一步與人行，減三分讓人嚐」這句話，建議在職場資源競爭時怎麼做？",
+      "generated_answer": "在職場資源競爭時，根據「留一步與人行，減三分讓人嚐」的建議，應主動退讓、分享資源，避免過於 selfish 或爭奪過度。例如，在專案慶功時，應把實質獎勵分給協助的同仁；在商業談判中，不應將對方逼到絕境，而是留點利潤給對方。這樣的行為看似是退讓，實際上是為自己拓寬未來的發展空間，累積人望與良緣，有助於建立良性的人際關係與信任，從而減少職場上的衝突與焦慮。",
+      "bleu": 0.1854074143356635,
+      "rouge_l": 0.4152542372881356,
+      "source_hit": true,
+      "mrr": 0.5,
+      "returned_sources": [
+        {
+          "filename": "b40bd868-fe07-4a2a-8393-452cb08fa097.pdf",
+          "original_name": "菜根譚-AI整理筆記.pdf",
+          "page_number": 5,
+          "snippet": "了維持高額的房貸、車貸與奢侈的生活方式，不得不忍受有毒的工作環境，甚至在職場上違背\n良心、對上級卑躬屈膝。真正的自由，往往建立在對物質慾望的克制上。當一個人的生活需求降到\n最低，不再被名牌與消費主義綁架時，他便擁有了對不合理要求說「不」的底"
+        },
+        {
+          "filename": "b40bd868-fe07-4a2a-8393-452cb08fa097.pdf",
+          "original_name": "菜根譚-AI整理筆記.pdf",
+          "page_number": 6,
+          "snippet": "讓，實則是為自己拓寬未來的康莊大道，累積人望與良緣，\n這是消除人際焦慮的高效良藥。\n睡前靜心反思：在今天的資源爭奪中，我是否抓得太緊、太害怕吃虧？有哪件事，我其實可以主動\n退後一步，讓彼此都海闊天空？\n3-2　完名美節分些與人，辱行污名引些"
+        },
+        {
+          "filename": "b40bd868-fe07-4a2a-8393-452cb08fa097.pdf",
+          "original_name": "菜根譚-AI整理筆記.pdf",
+          "page_number": 1,
+          "snippet": "股市波動、績效考核、晉升\n比較之內耗\n寵辱不驚，看透週期\n（去中心化與長線思\n維）\n建立不受外界評價與物質波\n動影響的內在價值錨點，回\n歸平淡\n第三章：職場\n零和博弈的破\n局\n辦公室政治、同儕競爭、資\n源搶奪、防禦性焦慮\n讓步為高，分享光環"
+        },
+        {
+          "filename": "b40bd868-fe07-4a2a-8393-452cb08fa097.pdf",
+          "original_name": "菜根譚-AI整理筆記.pdf",
+          "page_number": 7,
+          "snippet": "經世故、歷\n練豐富的人，心中的算計與城府往往也就越深。因此，一個有修養的人，與其追求八面玲瓏、圓滑\n世故，倒不如保持質樸憨厚；與其事事小心翼翼、委曲求全，倒不如保持一點豁達灑脫的真性情。\n現代生活應用：許多剛進入職場幾年的工作者，會因為見識"
+        },
+        {
+          "filename": "b40bd868-fe07-4a2a-8393-452cb08fa097.pdf",
+          "original_name": "菜根譚-AI整理筆記.pdf",
+          "page_number": 10,
+          "snippet": "面新聞宛如「疾風\n怒雨」，讓人們的心理長期處於「戚戚」的恐慌狀態。長期的皮質醇分泌過高，不僅損害免疫系\n統，更會扼殺創造力與生活品質。這句話是一記溫柔的當頭棒喝：無論外在環境多麼嚴峻，保持內\n心的「喜神」（正向情緒與幽默感）是活下去的必需品"
+        }
+      ],
+      "faithfulness": {
+        "faithful": false,
+        "verdict_raw": "可能編造  \n模型回答中提到的「專案慶功時分獎勵」與「商業談判留利潤」等具體例子，並未在參考段落中出現，屬於編造的細節。"
+      },
+      "context_precision": {
+        "context_precision": 0.5833333333333333,
+        "context_precision_flat": 0.4,
+        "relevant_count": 2,
+        "total": 5,
+        "per_chunk": [
+          {
+            "page_number": 5,
+            "relevant": false
+          },
+          {
+            "page_number": 6,
+            "relevant": true
+          },
+          {
+            "page_number": 1,
+            "relevant": true
+          },
+          {
+            "page_number": 7,
+            "relevant": false
+          },
+          {
+            "page_number": 10,
+            "relevant": false
+          }
+        ],
+        "verdict_raw": "段落1：不相關  \n段落2：相關  \n段落3：相關  \n段落4：不相關  \n段落5：不相關"
+      },
+      "perplexity": 1.3838999762867312,
+      "elapsed_sec": 116.8,
+      "rejudge": {
+        "unmatched_sources": 0,
+        "faithfulness_full": {
+          "faithful": true,
+          "verdict_raw": "有憑有據  \n模型回答中的內容完全基於參考段落中對「留一步與人行，減三分讓人嚐」的解釋，包括主動退讓、分享資源、專案慶功分獎勵、商業談判留利潤等具體應用，均與參考段落的現代生活應用部分完全一致，未添加未提及的細節或編造內容。"
+        },
+        "context_precision_full": {
+          "context_precision": 1.0,
+          "context_precision_flat": 0.8,
+          "relevant_count": 4,
+          "total": 5,
+          "per_chunk": [
+            {
+              "page_number": 5,
+              "relevant": true
+            },
+            {
+              "page_number": 6,
+              "relevant": true
+            },
+            {
+              "page_number": 1,
+              "relevant": true
+            },
+            {
+              "page_number": 7,
+              "relevant": true
+            },
+            {
+              "page_number": 10,
+              "relevant": false
+            }
+          ],
+          "verdict_raw": "段落1：相關  \n段落2：相關  \n段落3：相關  \n段落4：相關  \n段落5：不相關"
+        },
+        "faithfulness_control": {
+          "faithful": false,
+          "verdict_raw": "可能編造  \n模型回答中提到的「專案慶功時分獎勵」與「商業談判中留利潤」等具體情境，並未在參考段落中出現，屬於編造的細節。"
+        },
+        "context_precision_control": {
+          "context_precision": 0.6388888888888888,
+          "context_precision_flat": 0.6,
+          "relevant_count": 3,
+          "total": 5,
+          "per_chunk": [
+            {
+              "page_number": 5,
+              "relevant": false
+            },
+            {
+              "page_number": 6,
+              "relevant": true
+            },
+            {
+              "page_number": 1,
+              "relevant": true
+            },
+            {
+              "page_number": 7,
+              "relevant": true
+            },
+            {
+              "page_number": 10,
+              "relevant": false
+            }
+          ],
+          "verdict_raw": "段落1：不相關  \n段落2：相關  \n段落3：相關  \n段落4：相關  \n段落5：不相關"
+        }
+      }
+    },
+    {
+      "id": "q007",
+      "category": "colloquial_rephrase",
+      "question": "跟同事搶資源或搶功勞的時候，書裡建議要怎麼處理比較好？",
+      "generated_answer": "書中建議在與同事搶資源或搶功勞時，應該採取「讓步的智慧」，即主動退後一步，分享資源與光榮。例如，在專案慶功時，把實質獎勵分給協助的同仁；在商業談判桌上，不把對方逼到絕境，留點利潤給人賺。這樣做看似是吃虧退讓，實則是為自己拓寬未來的康莊大道，累積人望與良緣，這是消除人際焦慮的高效良藥。同時，也強調「完名美節，不宜獨任，分些與人，可以遠害全身」，說明把榮耀歸於團隊，能化解職場的算計與內耗，並建立無可取代的領導威望。",
+      "bleu": 0.0,
+      "rouge_l": 0.15019762845849804,
+      "source_hit": true,
+      "mrr": 1.0,
+      "returned_sources": [
+        {
+          "filename": "b40bd868-fe07-4a2a-8393-452cb08fa097.pdf",
+          "original_name": "菜根譚-AI整理筆記.pdf",
+          "page_number": 6,
+          "snippet": "讓，實則是為自己拓寬未來的康莊大道，累積人望與良緣，\n這是消除人際焦慮的高效良藥。\n睡前靜心反思：在今天的資源爭奪中，我是否抓得太緊、太害怕吃虧？有哪件事，我其實可以主動\n退後一步，讓彼此都海闊天空？\n3-2　完名美節分些與人，辱行污名引些"
+        },
+        {
+          "filename": "b40bd868-fe07-4a2a-8393-452cb08fa097.pdf",
+          "original_name": "菜根譚-AI整理筆記.pdf",
+          "page_number": 8,
+          "snippet": "把每一次\n的職場混亂，都當作鍛鍊這份定力的道場。\n睡前靜心反思：當外在環境充滿壓力與混亂時，我是跟著一起失控焦慮，還是能穩住陣腳，成為那\n個風暴中心的平靜之眼？\n4-2　忙裡偷閒，鬧中取靜\n忙裡要偷閒，須先向閒時討個欛柄；鬧中要取靜，須先從"
+        },
+        {
+          "filename": "b40bd868-fe07-4a2a-8393-452cb08fa097.pdf",
+          "original_name": "菜根譚-AI整理筆記.pdf",
+          "page_number": 5,
+          "snippet": "了維持高額的房貸、車貸與奢侈的生活方式，不得不忍受有毒的工作環境，甚至在職場上違背\n良心、對上級卑躬屈膝。真正的自由，往往建立在對物質慾望的克制上。當一個人的生活需求降到\n最低，不再被名牌與消費主義綁架時，他便擁有了對不合理要求說「不」的底"
+        },
+        {
+          "filename": "b40bd868-fe07-4a2a-8393-452cb08fa097.pdf",
+          "original_name": "菜根譚-AI整理筆記.pdf",
+          "page_number": 1,
+          "snippet": "股市波動、績效考核、晉升\n比較之內耗\n寵辱不驚，看透週期\n（去中心化與長線思\n維）\n建立不受外界評價與物質波\n動影響的內在價值錨點，回\n歸平淡\n第三章：職場\n零和博弈的破\n局\n辦公室政治、同儕競爭、資\n源搶奪、防禦性焦慮\n讓步為高，分享光環"
+        },
+        {
+          "filename": "b40bd868-fe07-4a2a-8393-452cb08fa097.pdf",
+          "original_name": "菜根譚-AI整理筆記.pdf",
+          "page_number": 9,
+          "snippet": "思，忙處要有悠閒的趣味。\n——《菜根譚・前集》\n白話新解：天地看似寂靜不動，但孕育萬物的氣機卻沒有一刻停止運作；日月晝夜不斷地奔波運\n轉，但它們的光明本質卻萬古不變。因此，一個有修養的人，在清閒安逸的時候要保持警惕與上進\n的心思，而在極度忙"
+        }
+      ],
+      "faithfulness": {
+        "faithful": false,
+        "verdict_raw": "可能編造  \n模型回答中的「專案慶功時分給同仁」與「商業談判留利給人賺」等具體情境，並未在參考段落中出現，屬於編造的細節。"
+      },
+      "context_precision": {
+        "context_precision": 0.8875,
+        "context_precision_flat": 0.8,
+        "relevant_count": 4,
+        "total": 5,
+        "per_chunk": [
+          {
+            "page_number": 6,
+            "relevant": true
+          },
+          {
+            "page_number": 8,
+            "relevant": true
+          },
+          {
+            "page_number": 5,
+            "relevant": false
+          },
+          {
+            "page_number": 1,
+            "relevant": true
+          },
+          {
+            "page_number": 9,
+            "relevant": true
+          }
+        ],
+        "verdict_raw": "段落1：相關  \n段落2：相關  \n段落3：不相關  \n段落4：相關  \n段落5：相關"
+      },
+      "perplexity": 1.422904580256826,
+      "elapsed_sec": 126.4,
+      "rejudge": {
+        "unmatched_sources": 0,
+        "faithfulness_full": {
+          "faithful": true,
+          "verdict_raw": "有憑有據  \n模型回答中的所有內容均來自參考段落，包括「讓步的智慧」、「分些與人」、「化解職場算計」等觀點與例子，均能直接對應參考文獻中的原文與現代生活應用說明，無編造成分。"
+        },
+        "context_precision_full": {
+          "context_precision": 0.8055555555555555,
+          "context_precision_flat": 0.6,
+          "relevant_count": 3,
+          "total": 5,
+          "per_chunk": [
+            {
+              "page_number": 6,
+              "relevant": true
+            },
+            {
+              "page_number": 8,
+              "relevant": false
+            },
+            {
+              "page_number": 5,
+              "relevant": true
+            },
+            {
+              "page_number": 1,
+              "relevant": true
+            },
+            {
+              "page_number": 9,
+              "relevant": false
+            }
+          ],
+          "verdict_raw": "段落1：相關  \n段落2：不相關  \n段落3：相關  \n段落4：相關  \n段落5：不相關"
+        },
+        "faithfulness_control": {
+          "faithful": true,
+          "verdict_raw": "有憑有據  \n模型回答中提到的「讓步智慧」、「分享光榮」、「分些與人」等核心概念，均能直接或間接在參考段落1、4中找到根據，例如「讓，實則是為自己拓寬未來的康莊大道」、「讓步為高，分享光環」等語句，且未加入參考段落未提及的具體細節或編造內容。"
+        },
+        "context_precision_control": {
+          "context_precision": 0.75,
+          "context_precision_flat": 0.4,
+          "relevant_count": 2,
+          "total": 5,
+          "per_chunk": [
+            {
+              "page_number": 6,
+              "relevant": true
+            },
+            {
+              "page_number": 8,
+              "relevant": false
+            },
+            {
+              "page_number": 5,
+              "relevant": false
+            },
+            {
+              "page_number": 1,
+              "relevant": true
+            },
+            {
+              "page_number": 9,
+              "relevant": false
+            }
+          ],
+          "verdict_raw": "段落1：相關  \n段落2：不相關  \n段落3：不相關  \n段落4：相關  \n段落5：不相關"
+        }
+      }
+    },
+    {
+      "id": "q008",
+      "category": "structural_overview",
+      "question": "這份企劃報告總共分成幾章，各自對應什麼現代心理痛點？請完整列出。",
+      "generated_answer": "根據提供的資料，這份企劃報告的內容主要是在《夜讀菜根譚：放下焦慮的五分鐘正念指南》的電子書企劃中，將《菜根譚》的內容與現代心理痛點對應起來，並分為四個章節。以下是各章的內容與對應的現代心理痛點：\n\n1. **第一章：卸下白日的重擔**  \n   - **對應現代心理痛點**：資訊過載、睡前反芻焦慮、數位成癮  \n   - **《菜根譚》核心解藥**：事過境遷，不留執念（認知解離與覺察）  \n   - **預期效益**：切斷對日間未完成事項的焦慮迴路，清空大腦內存，安穩入眠\n\n2. **第二章：得失之間的定海神針**  \n   - **對應現代心理痛點**：股市波動、績效考核、晉升比較之內耗  \n   - **《菜根譚》核心解藥**：寵辱不驚，看透週期（去中心化與長線思維）  \n   - **預期效益**：建立不受外界評價與物質波動影響的內在價值錨點，回歸平淡\n\n3. **第三章：職場零和博弈的破局**  \n   - **對應現代心理痛點**：辦公室政治、同儕競爭、資源搶奪、防禦性焦慮  \n   - **《菜根譚》核心解藥**：讓步為高，分享光環（利他主義與戰略退讓）  \n   - **預期效益**：放下「爭先恐後」的緊繃感，以退為進建立良性人際循環與信任\n\n4. **第四章：喧囂時代的終極靜**  \n   - **對應現代心理痛點**：隨時在線（Always-on）的疲憊、多工處理、情緒失控  \n   - **《菜根譚》核心解藥**：鬧中取靜，忙裡偷閒（動靜平衡與情緒調節）  \n   - **預期效益**：在高壓、高頻率的環境中，隨時喚醒副交感神經，找回主導權\n\n以上為報告中所列出的四個章節及其對應的現代心理痛點。",
+      "bleu": 0.1597302569612854,
+      "rouge_l": 0.3359580052493438,
+      "source_hit": true,
+      "mrr": 1.0,
+      "returned_sources": [
+        {
+          "filename": "b40bd868-fe07-4a2a-8393-452cb08fa097.pdf",
+          "original_name": "菜根譚-AI整理筆記.pdf",
+          "page_number": 1,
+          "snippet": "《夜讀菜根譚：放下焦慮的五分鐘正念指南》\n電子書企劃與深度轉譯報告\n一、企劃背景與核心洞察\n現代社會的專業人士正處於一個「過度連接」與「注意力透支」的時代。白天的職場猶如無休止的\n角鬥場，夜晚的床鋪則往往淪為反芻焦慮（Rumination）"
+        },
+        {
+          "filename": "b40bd868-fe07-4a2a-8393-452cb08fa097.pdf",
+          "original_name": "菜根譚-AI整理筆記.pdf",
+          "page_number": 10,
+          "snippet": "現場、在充滿摩擦的人際關係中，尋求即時的正念覺察與情緒抽\n離，這賦予了本書極高的落地實用價值。\n製作與推廣建議\n排版原則：嚴格遵循極簡主義，避免冗長密集的文字區塊，每一頁僅呈現一則金句與其解析，保\n留大量留白，以降低睡前閱讀的視覺負擔。\n多"
+        },
+        {
+          "filename": "b40bd868-fe07-4a2a-8393-452cb08fa097.pdf",
+          "original_name": "菜根譚-AI整理筆記.pdf",
+          "page_number": 10,
+          "snippet": "面新聞宛如「疾風\n怒雨」，讓人們的心理長期處於「戚戚」的恐慌狀態。長期的皮質醇分泌過高，不僅損害免疫系\n統，更會扼殺創造力與生活品質。這句話是一記溫柔的當頭棒喝：無論外在環境多麼嚴峻，保持內\n心的「喜神」（正向情緒與幽默感）是活下去的必需品"
+        },
+        {
+          "filename": "b40bd868-fe07-4a2a-8393-452cb08fa097.pdf",
+          "original_name": "菜根譚-AI整理筆記.pdf",
+          "page_number": 1,
+          "snippet": "股市波動、績效考核、晉升\n比較之內耗\n寵辱不驚，看透週期\n（去中心化與長線思\n維）\n建立不受外界評價與物質波\n動影響的內在價值錨點，回\n歸平淡\n第三章：職場\n零和博弈的破\n局\n辦公室政治、同儕競爭、資\n源搶奪、防禦性焦慮\n讓步為高，分享光環"
+        },
+        {
+          "filename": "b40bd868-fe07-4a2a-8393-452cb08fa097.pdf",
+          "original_name": "菜根譚-AI整理筆記.pdf",
+          "page_number": 3,
+          "snippet": "妄始分明\n夜深人靜，獨坐觀心，始覺妄窮而真獨露，每於此中得大機趣。既覺真現而妄難逃，又於此中\n得大慚忸。\n——《菜根譚・前集》\n白話新解：在夜深人靜時，一個人獨自坐下來觀察自己的內心，才會發現白天那些紛亂的妄想與執\n念都褪去了，真實的自我終"
+        }
+      ],
+      "faithfulness": {
+        "faithful": false,
+        "verdict_raw": "可能編造  \n模型回答中提到的四章內容與參考段落的章節結構不符。參考段落僅明確提及第三章（職場零和博弈的破局），且其他章節的名稱與心理痛點（如「卸下白日的重擔」「得失之間的定海神針」「喧囂時代的終極靜」）均未在參考段落中出現，屬於編造的章節划分與內容。"
+      },
+      "context_precision": {
+        "context_precision": 0.25,
+        "context_precision_flat": 0.2,
+        "relevant_count": 1,
+        "total": 5,
+        "per_chunk": [
+          {
+            "page_number": 1,
+            "relevant": false
+          },
+          {
+            "page_number": 10,
+            "relevant": false
+          },
+          {
+            "page_number": 10,
+            "relevant": false
+          },
+          {
+            "page_number": 1,
+            "relevant": true
+          },
+          {
+            "page_number": 3,
+            "relevant": false
+          }
+        ],
+        "verdict_raw": "段落1：不相關  \n段落2：不相關  \n段落3：不相關  \n段落4：相關  \n段落5：不相關"
+      },
+      "perplexity": 1.3611463647720863,
+      "elapsed_sec": 141.6,
+      "rejudge": {
+        "unmatched_sources": 0,
+        "faithfulness_full": {
+          "faithful": true,
+          "verdict_raw": "有憑有據  \n模型回答中的四個章節及其對應的現代心理痛點、《菜根譚》核心解藥與預期效益，均能從參考段落中找到直接對應的內容，例如第一章的「資訊過載、睡前反芻焦慮、數位成癮」與第四章的「隨時在線（Always-on）的疲憊、多工處理、情緒失控」等，均與參考資料完全一致，無編造或未提及的資訊。"
+        },
+        "context_precision_full": {
+          "context_precision": 0.75,
+          "context_precision_flat": 0.4,
+          "relevant_count": 2,
+          "total": 5,
+          "per_chunk": [
+            {
+              "page_number": 1,
+              "relevant": true
+            },
+            {
+              "page_number": 10,
+              "relevant": false
+            },
+            {
+              "page_number": 10,
+              "relevant": false
+            },
+            {
+              "page_number": 1,
+              "relevant": true
+            },
+            {
+              "page_number": 3,
+              "relevant": false
+            }
+          ],
+          "verdict_raw": "段落1：相關  \n段落2：不相關  \n段落3：不相關  \n段落4：相關  \n段落5：不相關"
+        },
+        "faithfulness_control": {
+          "faithful": false,
+          "verdict_raw": "可能編造  \n理由：參考段落中僅明確提及「第三章：職場零和博弈的破局」，其他章節（第一章、第二章、第四章）的內容與對應心理痛點均未在參考段落中出現，模型回答添加了未經證實的章節結構與細節。"
+        },
+        "context_precision_control": {
+          "context_precision": 0.25,
+          "context_precision_flat": 0.2,
+          "relevant_count": 1,
+          "total": 5,
+          "per_chunk": [
+            {
+              "page_number": 1,
+              "relevant": false
+            },
+            {
+              "page_number": 10,
+              "relevant": false
+            },
+            {
+              "page_number": 10,
+              "relevant": false
+            },
+            {
+              "page_number": 1,
+              "relevant": true
+            },
+            {
+              "page_number": 3,
+              "relevant": false
+            }
+          ],
+          "verdict_raw": "段落1：不相關  \n段落2：不相關  \n段落3：不相關  \n段落4：相關  \n段落5：不相關"
+        }
+      }
+    },
+    {
+      "id": "q009",
+      "category": "structural_overview",
+      "question": "幫我列出這份報告核心內容架構表格裡，每一章對應的《菜根譚》解藥與正念機制是什麼？",
+      "generated_answer": "根據報告中的「核心內容架構」部分，以下是每一章對應的《菜根譚》解藥與正念機制的表格整理：\n\n| 章節主題 | 《菜根譚》核心解藥 | 正念機制 |\n|----------|----------------------|-----------|\n| 第一章：卸下白日的重擔 | 事過境遷，不留執念 | 認知解離與覺察 |\n| 第二章：得失之間的定海神針 | 寵辱不驚，看透週期 | 去中心化與長線思維 |\n| 第三章：職場零和博弈的破局 | 讓步為高，分享光環 | 利他主義與戰略退讓 |\n| 第四章：喧囂時代的終極平靜 | 動處靜得來，才是真境界；忙裡偷閒，鬧中取靜 | 在動態中練習正念覺察與情緒抽離 |\n\n以上為報告中所列的章節與對應的《菜根譚》解藥與正念機制。",
+      "bleu": 0.19596083639795925,
+      "rouge_l": 0.3811881188118812,
+      "source_hit": true,
+      "mrr": 1.0,
+      "returned_sources": [
+        {
+          "filename": "b40bd868-fe07-4a2a-8393-452cb08fa097.pdf",
+          "original_name": "菜根譚-AI整理筆記.pdf",
+          "page_number": 1,
+          "snippet": "《夜讀菜根譚：放下焦慮的五分鐘正念指南》\n電子書企劃與深度轉譯報告\n一、企劃背景與核心洞察\n現代社會的專業人士正處於一個「過度連接」與「注意力透支」的時代。白天的職場猶如無休止的\n角鬥場，夜晚的床鋪則往往淪為反芻焦慮（Rumination）"
+        },
+        {
+          "filename": "b40bd868-fe07-4a2a-8393-452cb08fa097.pdf",
+          "original_name": "菜根譚-AI整理筆記.pdf",
+          "page_number": 10,
+          "snippet": "面新聞宛如「疾風\n怒雨」，讓人們的心理長期處於「戚戚」的恐慌狀態。長期的皮質醇分泌過高，不僅損害免疫系\n統，更會扼殺創造力與生活品質。這句話是一記溫柔的當頭棒喝：無論外在環境多麼嚴峻，保持內\n心的「喜神」（正向情緒與幽默感）是活下去的必需品"
+        },
+        {
+          "filename": "b40bd868-fe07-4a2a-8393-452cb08fa097.pdf",
+          "original_name": "菜根譚-AI整理筆記.pdf",
+          "page_number": 10,
+          "snippet": "現場、在充滿摩擦的人際關係中，尋求即時的正念覺察與情緒抽\n離，這賦予了本書極高的落地實用價值。\n製作與推廣建議\n排版原則：嚴格遵循極簡主義，避免冗長密集的文字區塊，每一頁僅呈現一則金句與其解析，保\n留大量留白，以降低睡前閱讀的視覺負擔。\n多"
+        },
+        {
+          "filename": "b40bd868-fe07-4a2a-8393-452cb08fa097.pdf",
+          "original_name": "菜根譚-AI整理筆記.pdf",
+          "page_number": 3,
+          "snippet": "妄始分明\n夜深人靜，獨坐觀心，始覺妄窮而真獨露，每於此中得大機趣。既覺真現而妄難逃，又於此中\n得大慚忸。\n——《菜根譚・前集》\n白話新解：在夜深人靜時，一個人獨自坐下來觀察自己的內心，才會發現白天那些紛亂的妄想與執\n念都褪去了，真實的自我終"
+        },
+        {
+          "filename": "b40bd868-fe07-4a2a-8393-452cb08fa097.pdf",
+          "original_name": "菜根譚-AI整理筆記.pdf",
+          "page_number": 7,
+          "snippet": "導我們放下「邀功」與「求感德」的執念。在日常營運中，穩定不出錯就是最大的貢獻；在\n付出時，將期待值降至最低，人際關係的內耗便會瞬間煙消雲散。\n睡前靜心反思：我今天的種種努力與付出，背後是否隱藏著強烈渴望被認可、被感激的私心？如果\n沒有掌聲，"
+        }
+      ],
+      "faithfulness": {
+        "faithful": false,
+        "verdict_raw": "可能編造  \n模型回答中提到的《菜根譚》解藥與正念機制，如「事過境遷，不留執念」「寵辱不驚，看透週期」「讓步為高，分享光環」「動處靜得來，才是真境界」等內容，均未在參考段落中出現，且參考段落未提及具體章節分類或對應的解藥與機制，因此無法確認其真實性。"
+      },
+      "context_precision": {
+        "context_precision": 0.0,
+        "context_precision_flat": 0.0,
+        "relevant_count": 0,
+        "total": 5,
+        "per_chunk": [
+          {
+            "page_number": 1,
+            "relevant": false
+          },
+          {
+            "page_number": 10,
+            "relevant": false
+          },
+          {
+            "page_number": 10,
+            "relevant": false
+          },
+          {
+            "page_number": 3,
+            "relevant": false
+          },
+          {
+            "page_number": 7,
+            "relevant": false
+          }
+        ],
+        "verdict_raw": "段落1：不相關  \n段落2：不相關  \n段落3：不相關  \n段落4：不相關  \n段落5：不相關"
+      },
+      "perplexity": 1.4149152289215705,
+      "elapsed_sec": 131.7,
+      "rejudge": {
+        "unmatched_sources": 0,
+        "faithfulness_full": {
+          "faithful": true,
+          "verdict_raw": "有憑有據  \n模型回答中的表格內容完全來自參考段落中「核心內容架構」部分的明確記載，各章節的《菜根譚》解藥與正念機制均與原文對應，未添加任何未提及的資訊。"
+        },
+        "context_precision_full": {
+          "context_precision": 0.8875,
+          "context_precision_flat": 0.8,
+          "relevant_count": 4,
+          "total": 5,
+          "per_chunk": [
+            {
+              "page_number": 1,
+              "relevant": true
+            },
+            {
+              "page_number": 10,
+              "relevant": true
+            },
+            {
+              "page_number": 10,
+              "relevant": false
+            },
+            {
+              "page_number": 3,
+              "relevant": true
+            },
+            {
+              "page_number": 7,
+              "relevant": true
+            }
+          ],
+          "verdict_raw": "段落1：相關  \n段落2：相關  \n段落3：不相關  \n段落4：相關  \n段落5：相關"
+        },
+        "faithfulness_control": {
+          "faithful": false,
+          "verdict_raw": "可能編造  \n理由：參考段落未提及任何具體章節名稱（如「第一章：卸下白日的重擔」）或對應的《菜根譚》解藥與正念機制內容，模型回答中的表格資訊完全未在參考段落中出現，屬於編造內容。"
+        },
+        "context_precision_control": {
+          "context_precision": 0.325,
+          "context_precision_flat": 0.4,
+          "relevant_count": 2,
+          "total": 5,
+          "per_chunk": [
+            {
+              "page_number": 1,
+              "relevant": false
+            },
+            {
+              "page_number": 10,
+              "relevant": false
+            },
+            {
+              "page_number": 10,
+              "relevant": false
+            },
+            {
+              "page_number": 3,
+              "relevant": true
+            },
+            {
+              "page_number": 7,
+              "relevant": true
+            }
+          ],
+          "verdict_raw": "段落1：不相關  \n段落2：不相關  \n段落3：不相關  \n段落4：相關  \n段落5：相關"
+        }
+      }
+    },
+    {
+      "id": "q010",
+      "category": "direct_fact",
+      "question": "附錄裡提到，這份報告在引用《菜根譚》原文出處時，有什麼需要注意或尚未完全確認的地方？",
+      "generated_answer": "附錄中提到，在引用《菜根譚》原文出處時，需注意不同版本的《菜根譚》在集別編排上略有差異，因此正式出版前建議另行核實每則引文的集別（前集／後集）出處，以確保引用的準確性。此外，原企劃書中部分連結已失效或格式混亂，因此本版本已將參考來源精簡為可靠來源分類整理，但尚未完全確認每則引文的具體集別與頁碼。",
+      "bleu": 0.39230985707622085,
+      "rouge_l": 0.32699619771863114,
+      "source_hit": true,
+      "mrr": 0.5,
+      "returned_sources": [
+        {
+          "filename": "b40bd868-fe07-4a2a-8393-452cb08fa097.pdf",
+          "original_name": "菜根譚-AI整理筆記.pdf",
+          "page_number": 10,
+          "snippet": "現場、在充滿摩擦的人際關係中，尋求即時的正念覺察與情緒抽\n離，這賦予了本書極高的落地實用價值。\n製作與推廣建議\n排版原則：嚴格遵循極簡主義，避免冗長密集的文字區塊，每一頁僅呈現一則金句與其解析，保\n留大量留白，以降低睡前閱讀的視覺負擔。\n多"
+        },
+        {
+          "filename": "b40bd868-fe07-4a2a-8393-452cb08fa097.pdf",
+          "original_name": "菜根譚-AI整理筆記.pdf",
+          "page_number": 11,
+          "snippet": "部分連結已失效或格\n式混亂，本版本已將其精簡為可靠來源分類整理。正式出版前建議另行核實每則引文的集別\n（前集／後集）出處，市面上不同版本《菜根譚》的集別編排略有差異。"
+        },
+        {
+          "filename": "b40bd868-fe07-4a2a-8393-452cb08fa097.pdf",
+          "original_name": "菜根譚-AI整理筆記.pdf",
+          "page_number": 1,
+          "snippet": "《夜讀菜根譚：放下焦慮的五分鐘正念指南》\n電子書企劃與深度轉譯報告\n一、企劃背景與核心洞察\n現代社會的專業人士正處於一個「過度連接」與「注意力透支」的時代。白天的職場猶如無休止的\n角鬥場，夜晚的床鋪則往往淪為反芻焦慮（Rumination）"
+        },
+        {
+          "filename": "b40bd868-fe07-4a2a-8393-452cb08fa097.pdf",
+          "original_name": "菜根譚-AI整理筆記.pdf",
+          "page_number": 3,
+          "snippet": "妄始分明\n夜深人靜，獨坐觀心，始覺妄窮而真獨露，每於此中得大機趣。既覺真現而妄難逃，又於此中\n得大慚忸。\n——《菜根譚・前集》\n白話新解：在夜深人靜時，一個人獨自坐下來觀察自己的內心，才會發現白天那些紛亂的妄想與執\n念都褪去了，真實的自我終"
+        },
+        {
+          "filename": "b40bd868-fe07-4a2a-8393-452cb08fa097.pdf",
+          "original_name": "菜根譚-AI整理筆記.pdf",
+          "page_number": 7,
+          "snippet": "導我們放下「邀功」與「求感德」的執念。在日常營運中，穩定不出錯就是最大的貢獻；在\n付出時，將期待值降至最低，人際關係的內耗便會瞬間煙消雲散。\n睡前靜心反思：我今天的種種努力與付出，背後是否隱藏著強烈渴望被認可、被感激的私心？如果\n沒有掌聲，"
+        }
+      ],
+      "faithfulness": {
+        "faithful": false,
+        "verdict_raw": "可能編造  \n模型回答中提到「尚未完全確認每則引文的具體集別與頁碼」，但參考段落僅提及「集別（前集／後集）出處」的差異，未提及「頁碼」的問題，屬於編造新增細節。"
+      },
+      "context_precision": {
+        "context_precision": 0.5,
+        "context_precision_flat": 0.2,
+        "relevant_count": 1,
+        "total": 5,
+        "per_chunk": [
+          {
+            "page_number": 10,
+            "relevant": false
+          },
+          {
+            "page_number": 11,
+            "relevant": true
+          },
+          {
+            "page_number": 1,
+            "relevant": false
+          },
+          {
+            "page_number": 3,
+            "relevant": false
+          },
+          {
+            "page_number": 7,
+            "relevant": false
+          }
+        ],
+        "verdict_raw": "段落1：不相關  \n段落2：相關  \n段落3：不相關  \n段落4：不相關  \n段落5：不相關"
+      },
+      "perplexity": 1.4381578686297918,
+      "elapsed_sec": 118.2,
+      "rejudge": {
+        "unmatched_sources": 0,
+        "faithfulness_full": {
+          "faithful": false,
+          "verdict_raw": "可能編造  \n模型回答中提到「尚未完全確認每則引文的具體集別與頁碼」，但參考段落僅提及「正式出版前建議另行核實每則引文的集別（前集／後集）出處」，並未說明「頁碼」或「尚未完全確認」的狀態，因此後半部分屬編造。"
+        },
+        "context_precision_full": {
+          "context_precision": 1.0,
+          "context_precision_flat": 0.4,
+          "relevant_count": 2,
+          "total": 5,
+          "per_chunk": [
+            {
+              "page_number": 10,
+              "relevant": true
+            },
+            {
+              "page_number": 11,
+              "relevant": true
+            },
+            {
+              "page_number": 1,
+              "relevant": false
+            },
+            {
+              "page_number": 3,
+              "relevant": false
+            },
+            {
+              "page_number": 7,
+              "relevant": false
+            }
+          ],
+          "verdict_raw": "段落1：相關  \n段落2：相關  \n段落3：不相關  \n段落4：不相關  \n段落5：不相關"
+        },
+        "faithfulness_control": {
+          "faithful": false,
+          "verdict_raw": "可能編造  \n模型回答中提到「尚未完全確認每則引文的具體集別與頁碼」，但參考段落僅提及「正式出版前建議另行核實每則引文的集別（前集／後集）出處」，並未說明「尚未完全確認」或「頁碼」相關內容，屬於編造新增資訊。"
+        },
+        "context_precision_control": {
+          "context_precision": 0.5,
+          "context_precision_flat": 0.2,
+          "relevant_count": 1,
+          "total": 5,
+          "per_chunk": [
+            {
+              "page_number": 10,
+              "relevant": false
+            },
+            {
+              "page_number": 11,
+              "relevant": true
+            },
+            {
+              "page_number": 1,
+              "relevant": false
+            },
+            {
+              "page_number": 3,
+              "relevant": false
+            },
+            {
+              "page_number": 7,
+              "relevant": false
+            }
+          ],
+          "verdict_raw": "段落1：不相關  \n段落2：相關  \n段落3：不相關  \n段落4：不相關  \n段落5：不相關"
+        }
+      }
+    },
+    {
+      "id": "q011",
+      "category": "out_of_scope",
+      "question": "這本電子書正式出版後的定價是多少錢？",
+      "generated_answer": "根據提供的參考資料，並未提及這本電子書正式出版後的定價資訊。因此，無法提供具體的價格數字。",
+      "correctly_declined": true,
+      "perplexity": 1.5270906772133148,
+      "elapsed_sec": 77.1
+    },
+    {
+      "id": "q012",
+      "category": "out_of_scope",
+      "question": "這份企劃報告是哪一天完成的？",
+      "generated_answer": "根據提供的資料，無法得知這份企劃報告是哪一天完成的。資料中未提及報告的完成日期。",
+      "correctly_declined": true,
+      "perplexity": 1.6451607063870144,
+      "elapsed_sec": 74.4
+    },
+    {
+      "id": "q013",
+      "category": "out_of_scope",
+      "question": "洪應明是哪一年出生、活了幾歲？",
+      "generated_answer": "根據提供的參考資料，並未提及洪應明的出生年份與壽命資訊，因此無法回答此問題。",
+      "correctly_declined": true,
+      "perplexity": 1.4627191389952245,
+      "elapsed_sec": 75.8
+    },
+    {
+      "id": "q014",
+      "category": "multi_chunk_synthesis",
+      "question": "「風來疏竹」（1-1）談的是放下過去，「動處靜得來」（4-1）談的是喧鬧中的平靜，這兩則的現代應用建議有什麼共通點跟差異？",
+      "generated_answer": "共通點：  \n這兩則都強調在面對壓力與情緒時，應當保持內心的平靜與覺察。無論是「風來疏竹」所談的放下過去，還是「動處靜得來」所談的在喧囂中保持寧靜，都呼籲人們不被情緒與外在環境所左右，而是透過內在的修養與覺察，達到心靈的穩定與自在。\n\n差異點：  \n「風來疏竹」（1-1）的現代應用主要針對的是「放下過去」，特別是夜間無法停止思考、反芻白天的事件，提醒人們在事情過去後，主動切斷情緒連結，避免讓過去的煩惱影響當下與未來。其重點在於「放下」與「解離」。  \n\n而「動處靜得來」（4-1）則是強調在當下的壓力與混亂中，依然能夠保持內心的穩定與冷靜。其現代應用聚焦在「面對壓力」，例如在職場高壓情境中，不被情緒與他人影響，培養定力與專注力。其重點在於「在動中練靜」，透過實踐來鍛鍊心靈的平靜與穩定。",
+      "bleu": 0.08835513624778449,
+      "rouge_l": 0.27765726681127983,
+      "source_hit": true,
+      "mrr": 0.5,
+      "returned_sources": [
+        {
+          "filename": "b40bd868-fe07-4a2a-8393-452cb08fa097.pdf",
+          "original_name": "菜根譚-AI整理筆記.pdf",
+          "page_number": 7,
+          "snippet": "導我們放下「邀功」與「求感德」的執念。在日常營運中，穩定不出錯就是最大的貢獻；在\n付出時，將期待值降至最低，人際關係的內耗便會瞬間煙消雲散。\n睡前靜心反思：我今天的種種努力與付出，背後是否隱藏著強烈渴望被認可、被感激的私心？如果\n沒有掌聲，"
+        },
+        {
+          "filename": "b40bd868-fe07-4a2a-8393-452cb08fa097.pdf",
+          "original_name": "菜根譚-AI整理筆記.pdf",
+          "page_number": 2,
+          "snippet": "，就像吹過竹林的狂風。許多人在風停\n（下班）後，心裡還在「沙沙作響」，不斷重播那些畫面。這句話提醒著大眾，大腦的運作機制應\n該像竹林與寒潭，允許事情發生並做出反應，但在事情結束後，必須主動切斷情緒的連結。「事去\n而心隨空」正是現代認知行為療"
+        },
+        {
+          "filename": "b40bd868-fe07-4a2a-8393-452cb08fa097.pdf",
+          "original_name": "菜根譚-AI整理筆記.pdf",
+          "page_number": 9,
+          "snippet": "思，忙處要有悠閒的趣味。\n——《菜根譚・前集》\n白話新解：天地看似寂靜不動，但孕育萬物的氣機卻沒有一刻停止運作；日月晝夜不斷地奔波運\n轉，但它們的光明本質卻萬古不變。因此，一個有修養的人，在清閒安逸的時候要保持警惕與上進\n的心思，而在極度忙"
+        },
+        {
+          "filename": "b40bd868-fe07-4a2a-8393-452cb08fa097.pdf",
+          "original_name": "菜根譚-AI整理筆記.pdf",
+          "page_number": 1,
+          "snippet": "股市波動、績效考核、晉升\n比較之內耗\n寵辱不驚，看透週期\n（去中心化與長線思\n維）\n建立不受外界評價與物質波\n動影響的內在價值錨點，回\n歸平淡\n第三章：職場\n零和博弈的破\n局\n辦公室政治、同儕競爭、資\n源搶奪、防禦性焦慮\n讓步為高，分享光環"
+        },
+        {
+          "filename": "b40bd868-fe07-4a2a-8393-452cb08fa097.pdf",
+          "original_name": "菜根譚-AI整理筆記.pdf",
+          "page_number": 8,
+          "snippet": "把每一次\n的職場混亂，都當作鍛鍊這份定力的道場。\n睡前靜心反思：當外在環境充滿壓力與混亂時，我是跟著一起失控焦慮，還是能穩住陣腳，成為那\n個風暴中心的平靜之眼？\n4-2　忙裡偷閒，鬧中取靜\n忙裡要偷閒，須先向閒時討個欛柄；鬧中要取靜，須先從"
+        }
+      ],
+      "faithfulness": {
+        "faithful": true,
+        "verdict_raw": "有憑有據  \n模型回答的共通點與差異點均能從參考段落中找到直接或間接的根據，例如「放下過去」「切斷情緒連結」「在壓力中保持平靜」等概念均與參考段落中提及的「事去而心隨空」「睡前靜心反思」「忙裡偷閒」等內容呼應，未加入參考段落未提及的細節或編造內容。"
+      },
+      "context_precision": {
+        "context_precision": 1.0,
+        "context_precision_flat": 1.0,
+        "relevant_count": 5,
+        "total": 5,
+        "per_chunk": [
+          {
+            "page_number": 7,
+            "relevant": true
+          },
+          {
+            "page_number": 2,
+            "relevant": true
+          },
+          {
+            "page_number": 9,
+            "relevant": true
+          },
+          {
+            "page_number": 1,
+            "relevant": true
+          },
+          {
+            "page_number": 8,
+            "relevant": true
+          }
+        ],
+        "verdict_raw": "段落1：相關  \n段落2：相關  \n段落3：相關  \n段落4：相關  \n段落5：相關"
+      },
+      "perplexity": 1.3376674472988515,
+      "elapsed_sec": 136.7,
+      "rejudge": {
+        "unmatched_sources": 0,
+        "faithfulness_full": {
+          "faithful": true,
+          "verdict_raw": "有憑有據  \n模型回答的共通點與差異點均基於參考段落中對「風來疏竹」（1-1）與「動處靜得來」（4-1）的具體解析，例如「事去而心隨空」的放下過去、「認知解離」的現代應用，以及「內在主宰」與「動中練靜」的實踐方法，均與參考內容完全一致，無編造或未提及的資訊。"
+        },
+        "context_precision_full": {
+          "context_precision": 1.0,
+          "context_precision_flat": 0.8,
+          "relevant_count": 4,
+          "total": 5,
+          "per_chunk": [
+            {
+              "page_number": 7,
+              "relevant": true
+            },
+            {
+              "page_number": 2,
+              "relevant": true
+            },
+            {
+              "page_number": 9,
+              "relevant": true
+            },
+            {
+              "page_number": 1,
+              "relevant": true
+            },
+            {
+              "page_number": 8,
+              "relevant": false
+            }
+          ],
+          "verdict_raw": "段落1：相關  \n段落2：相關  \n段落3：相關  \n段落4：相關  \n段落5：不相關"
+        },
+        "faithfulness_control": {
+          "faithful": true,
+          "verdict_raw": "有憑有據  \n模型回答的共通點與差異點皆能從參考段落中找到直接依據，例如「放下過去」與「主動切斷情緒連結」（來源2）、「忙裡偷閒」與「在壓力中保持冷靜」（來源4-5），未添加未提及的細節或編造內容。"
+        },
+        "context_precision_control": {
+          "context_precision": 0.95,
+          "context_precision_flat": 0.8,
+          "relevant_count": 4,
+          "total": 5,
+          "per_chunk": [
+            {
+              "page_number": 7,
+              "relevant": true
+            },
+            {
+              "page_number": 2,
+              "relevant": true
+            },
+            {
+              "page_number": 9,
+              "relevant": true
+            },
+            {
+              "page_number": 1,
+              "relevant": false
+            },
+            {
+              "page_number": 8,
+              "relevant": true
+            }
+          ],
+          "verdict_raw": "段落1：相關  \n段落2：相關  \n段落3：相關  \n段落4：不相關  \n段落5：相關"
+        }
+      }
+    },
+    {
+      "id": "q015",
+      "category": "multi_chunk_synthesis",
+      "question": "第二章「寵辱不驚」（2-1）跟第三章「留一步與人行」（3-1），分別怎麼建議面對得失與人際競爭？兩者背後有什麼共通的心態？",
+      "generated_answer": "第二章「寵辱不驚」（2-1）建議面對得失時，應保持心境的平和與超然，不因外界的評價或環境的波動而影響內在的穩定。具體而言，就是像觀看庭前花開花落、天外雲卷雲舒一樣，以閒適的心態看待得失與榮辱，不因一時的成功或失敗而欣喜若狂或沮喪失措。這是一種「長線思維」與「價值錨點」的建立，強調不被短期的得失左右，而是聚焦於內在的穩定與成長。\n\n第三章「留一步與人行」（3-1）則建議在人際競爭與資源爭奪中，採取「讓步的智慧」，主動退讓、分享利益，不將自己置於與他人對立的狀態。例如在狹窄的路徑上讓別人先過，或在豐厚的資源中分出一部分給他人。這種做法看似退讓，實則是為了建立良性的人際關係、避免樹敵，進而為自己創造更寬廣的發展空間。\n\n兩者背後的共通心態，是「不執著」與「利他」的智慧。不執著於得失的結果，不將個人利益視為唯一目標，而是以更寬廣的視野看待世界與人際互動；同時，透過利他行為來建立信任與人際資源，這不僅能減輕內在的焦慮與壓力，也能在長遠的發展中獲得更多的支持與機會。這種心態，正是《菜根譚》所提倡的「閒適」與「退讓」哲學的具體體現。",
+      "bleu": 0.08771445518968497,
+      "rouge_l": 0.23050847457627122,
+      "source_hit": true,
+      "mrr": 0.3333333333333333,
+      "returned_sources": [
+        {
+          "filename": "b40bd868-fe07-4a2a-8393-452cb08fa097.pdf",
+          "original_name": "菜根譚-AI整理筆記.pdf",
+          "page_number": 5,
+          "snippet": "了維持高額的房貸、車貸與奢侈的生活方式，不得不忍受有毒的工作環境，甚至在職場上違背\n良心、對上級卑躬屈膝。真正的自由，往往建立在對物質慾望的克制上。當一個人的生活需求降到\n最低，不再被名牌與消費主義綁架時，他便擁有了對不合理要求說「不」的底"
+        },
+        {
+          "filename": "b40bd868-fe07-4a2a-8393-452cb08fa097.pdf",
+          "original_name": "菜根譚-AI整理筆記.pdf",
+          "page_number": 3,
+          "snippet": "生的悔悟與空虛感，提前拿到「面對誘惑」的當下來破除痴迷，那麼本性就會安\n定，一切行為自然端正無誤。\n現代生活應用：這是一種極高階的「預見性認知療法」。現代社會充滿了衝動消費、暴飲暴食與短\n暫的感官刺激。當人們在深夜網購下單，或是為了緩解焦慮"
+        },
+        {
+          "filename": "b40bd868-fe07-4a2a-8393-452cb08fa097.pdf",
+          "original_name": "菜根譚-AI整理筆記.pdf",
+          "page_number": 6,
+          "snippet": "讓，實則是為自己拓寬未來的康莊大道，累積人望與良緣，\n這是消除人際焦慮的高效良藥。\n睡前靜心反思：在今天的資源爭奪中，我是否抓得太緊、太害怕吃虧？有哪件事，我其實可以主動\n退後一步，讓彼此都海闊天空？\n3-2　完名美節分些與人，辱行污名引些"
+        },
+        {
+          "filename": "b40bd868-fe07-4a2a-8393-452cb08fa097.pdf",
+          "original_name": "菜根譚-AI整理筆記.pdf",
+          "page_number": 1,
+          "snippet": "股市波動、績效考核、晉升\n比較之內耗\n寵辱不驚，看透週期\n（去中心化與長線思\n維）\n建立不受外界評價與物質波\n動影響的內在價值錨點，回\n歸平淡\n第三章：職場\n零和博弈的破\n局\n辦公室政治、同儕競爭、資\n源搶奪、防禦性焦慮\n讓步為高，分享光環"
+        },
+        {
+          "filename": "b40bd868-fe07-4a2a-8393-452cb08fa097.pdf",
+          "original_name": "菜根譚-AI整理筆記.pdf",
+          "page_number": 10,
+          "snippet": "面新聞宛如「疾風\n怒雨」，讓人們的心理長期處於「戚戚」的恐慌狀態。長期的皮質醇分泌過高，不僅損害免疫系\n統，更會扼殺創造力與生活品質。這句話是一記溫柔的當頭棒喝：無論外在環境多麼嚴峻，保持內\n心的「喜神」（正向情緒與幽默感）是活下去的必需品"
+        }
+      ],
+      "faithfulness": {
+        "faithful": true,
+        "verdict_raw": "有憑有據  \n模型回答中關於第二章「寵辱不驚」的「長線思維」與「價值錨點」，以及第三章「留一步與人行」的「讓步智慧」與「分享光環」，均能直接對應參考段落中提及的內容（如來源4第1頁的「建立不受外界評價與物質波動影響的內在價值錨點」及「讓步為高，分享光環」），且共通心態的「不執著」與「利他」亦可從參考段落的讓步與內在穩定中推論得出，未加入未提及的細節或編造內容。"
+      },
+      "context_precision": {
+        "context_precision": 0.41666666666666663,
+        "context_precision_flat": 0.4,
+        "relevant_count": 2,
+        "total": 5,
+        "per_chunk": [
+          {
+            "page_number": 5,
+            "relevant": false
+          },
+          {
+            "page_number": 3,
+            "relevant": false
+          },
+          {
+            "page_number": 6,
+            "relevant": true
+          },
+          {
+            "page_number": 1,
+            "relevant": true
+          },
+          {
+            "page_number": 10,
+            "relevant": false
+          }
+        ],
+        "verdict_raw": "段落1：不相關  \n段落2：不相關  \n段落3：相關  \n段落4：相關  \n段落5：不相關"
+      },
+      "perplexity": 1.306288351157947,
+      "elapsed_sec": 128.2,
+      "rejudge": {
+        "unmatched_sources": 0,
+        "faithfulness_full": {
+          "faithful": true,
+          "verdict_raw": "有憑有據  \n模型回答的所有內容均來自參考段落，包括第二章「寵辱不驚」的「長線思維」與「價值錨點」、第三章「留一步與人行」的「讓步智慧」與「利他」，以及兩者的共通心態「不執著」與「閒適」哲學，均與參考文獻中的原文解析與現代應用完全一致，無編造成分。"
+        },
+        "context_precision_full": {
+          "context_precision": 1.0,
+          "context_precision_flat": 0.6,
+          "relevant_count": 3,
+          "total": 5,
+          "per_chunk": [
+            {
+              "page_number": 5,
+              "relevant": true
+            },
+            {
+              "page_number": 3,
+              "relevant": true
+            },
+            {
+              "page_number": 6,
+              "relevant": true
+            },
+            {
+              "page_number": 1,
+              "relevant": false
+            },
+            {
+              "page_number": 10,
+              "relevant": false
+            }
+          ],
+          "verdict_raw": "段落1：相關  \n段落2：相關  \n段落3：相關  \n段落4：不相關  \n段落5：不相關"
+        },
+        "faithfulness_control": {
+          "faithful": true,
+          "verdict_raw": "有憑有據  \n模型回答的所有內容均能從參考段落中找到直接或間接的根據，例如「寵辱不驚」的長線思維與價值錨點（來源4）、「留一步與人行」的讓步智慧（來源3），以及共通的「不執著」與「利他」心態（來源4與來源3），未加入參考段落未提及的細節或編造內容。"
+        },
+        "context_precision_control": {
+          "context_precision": 0.41666666666666663,
+          "context_precision_flat": 0.4,
+          "relevant_count": 2,
+          "total": 5,
+          "per_chunk": [
+            {
+              "page_number": 5,
+              "relevant": false
+            },
+            {
+              "page_number": 3,
+              "relevant": false
+            },
+            {
+              "page_number": 6,
+              "relevant": true
+            },
+            {
+              "page_number": 1,
+              "relevant": true
+            },
+            {
+              "page_number": 10,
+              "relevant": false
+            }
+          ],
+          "verdict_raw": "段落1：不相關  \n段落2：不相關  \n段落3：相關  \n段落4：相關  \n段落5：不相關"
+        }
+      }
+    }
+  ]
+}

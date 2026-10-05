@@ -44,13 +44,16 @@ import httpx
 SCRIPT_DIR = Path(__file__).parent            # backend/eval/
 BACKEND_DIR = SCRIPT_DIR.parent               # backend/
 RUN_EVAL_PY = SCRIPT_DIR / "run_eval.py"
+TESTSET_DIR = SCRIPT_DIR / "testsets"       # 測試集
+REPORT_DIR = SCRIPT_DIR / "reports"         # 評估報表（run_eval.py 也是存到這裡）
 
 UVICORN_CMD = [sys.executable, "-m", "uvicorn",
                "main:app", "--host", "0.0.0.0", "--port", "8000"]
 LOCAL_CATEGORIES_URL = "http://127.0.0.1:8000/api/categories"
 CLOUD_API_BASE = "https://dokd4w6bwden.cloudfront.net"
 
-LOG_PATH = SCRIPT_DIR / "orchestrate_log.txt"
+LOG_PATH = SCRIPT_DIR / "logs" / "orchestrate_log.txt"
+LOG_PATH.parent.mkdir(parents=True, exist_ok=True)
 
 # 自動選出的贏家不滿意的話，改這裡蓋掉，例如：
 # FORCE_WINNER = {"label": "manual", "rewrite": True, "rerank": False}
@@ -146,8 +149,8 @@ def resolve_category_id(env: str, name_keyword: str) -> int:
 # ============================================================
 def run_eval(env: str, testset: str, category_keyword: str, report: str,
              rewrite: bool = False, rerank: bool = False) -> bool:
-    report_path = SCRIPT_DIR / report
-    testset_path = SCRIPT_DIR / testset
+    report_path = REPORT_DIR / report
+    testset_path = TESTSET_DIR / testset
     total_cases = len(json.loads(
         testset_path.read_text(encoding="utf-8"))["test_cases"])
 
@@ -228,7 +231,7 @@ def decide_winner() -> dict:
 
     rows = []
     for case in PHASE1_CASES:
-        path = SCRIPT_DIR / case["report"]
+        path = REPORT_DIR / case["report"]
         if not path.exists():
             if DRY_RUN:
                 log(f"[dry-run] {case['report']} 尚未產生，比較時先當作 0 分（真的跑的時候這組要跑完才能選贏家）")
@@ -318,7 +321,7 @@ def main() -> None:
     finally:
         stop_uvicorn()
 
-    log("=== 全部跑完，詳細記錄在 orchestrate_log.txt ===")
+    log("=== 全部跑完，詳細記錄在 logs/orchestrate_log.txt ===")
 
 
 if __name__ == "__main__":
