@@ -1,0 +1,3 @@
+# MCP Server 專用依賴，裝在獨立的 conda 環境 rag-mcp（跟後端的 fastapi 版本衝突，不能裝在 rag-platform 環境）
+mcp[cli]==2.3.0
+httpx

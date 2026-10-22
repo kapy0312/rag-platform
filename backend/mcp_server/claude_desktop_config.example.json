@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "rag-platform": {
+      "command": "C:\\Users\\User\\miniconda3\\envs\\rag-mcp\\python.exe",
+      "args": [
+        "C:\\Users\\User\\Documents\\GitHub\\rag-platform\\backend\\mcp_server\\server.py"
+      ],
+      "env": {
+        "RAG_API_BASE": "http://127.0.0.1:8000"
+      }
+    }
+  }
+}

@@ -85,7 +85,29 @@ python verify_phase0.py
 
 ---
 
-## 6. 換電腦 / 兩台機器同步
+## 6. MCP Server（Claude Desktop 整合）
+
+`backend/mcp_server/server.py` 讓 Claude Desktop 可以直接查詢知識庫。
+
+| 項目 | 說明 |
+|---|---|
+| Conda 環境 | `rag-mcp`（Python 3.12）。**不能裝在 `rag-platform`**，mcp 套件需要的 starlette 版本跟後端的 fastapi 衝突 |
+| 安裝 | `pip install -r backend\mcp_server\requirements.txt` |
+| 前提 | 後端（uvicorn）要先啟動，MCP Server 透過 HTTP 呼叫它 |
+| Claude Desktop 設定檔 | `C:\Users\User\AppData\Local\Claude-Data\claude_pzs8sxrjxfjjc\claude_desktop_config.json`（用 Settings → Developer → Edit Config 打開），範例見 `backend/mcp_server/claude_desktop_config.example.json` |
+| 改完設定 | 系統匣圖示按右鍵 Quit，再重開 Claude Desktop |
+
+測試工具（不經過 Claude Desktop），在 `backend\mcp_server` 底下：
+
+```powershell
+npx @modelcontextprotocol/inspector C:\Users\User\miniconda3\envs\rag-mcp\python.exe server.py
+```
+
+不要用 `mcp dev server.py`：它需要另外安裝 `uv`，而且建立的臨時環境裡沒有 `httpx`。
+
+---
+
+## 7. 換電腦 / 兩台機器同步
 
 - 程式碼：`git push` / `git pull`
 - 不在 git 裡、要手動搬的：`backend/uploads/`、`backend/rag.db`、`backend/.env`、Qdrant 資料（用 snapshot API 匯出匯入）
