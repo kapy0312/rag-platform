@@ -1,0 +1,429 @@
+{
+  "model": "claude-haiku-4-5-20251001",
+  "batch": true,
+  "cost_usd": 0.0260225,
+  "index": {
+    "d00_q011": {
+      "report": "eval_report_local_caigentan_baseline.json",
+      "id": "q011",
+      "keyword": true,
+      "answer": "根據提供的參考資料，並未提及這本電子書正式出版後的定價資訊。因此，無法提供具體的定價數額。"
+    },
+    "d00_q012": {
+      "report": "eval_report_local_caigentan_baseline.json",
+      "id": "q012",
+      "keyword": true,
+      "answer": "根據提供的資料，無法得知這份企劃報告是哪一天完成的。資料中未提及報告的完成日期。"
+    },
+    "d00_q013": {
+      "report": "eval_report_local_caigentan_baseline.json",
+      "id": "q013",
+      "keyword": true,
+      "answer": "根據提供的資料，並未提及洪應明的出生年份與壽命資訊，因此無法回答此問題。"
+    },
+    "d01_q011": {
+      "report": "eval_report_local_caigentan_rewrite.json",
+      "id": "q011",
+      "keyword": true,
+      "answer": "根據提供的參考資料，並未提及這本電子書正式出版後的定價資訊。因此，無法提供具體的價格數字。"
+    },
+    "d01_q012": {
+      "report": "eval_report_local_caigentan_rewrite.json",
+      "id": "q012",
+      "keyword": true,
+      "answer": "根據提供的參考資料，無法得知這份企劃報告是哪一天完成的。資料中未提及任何與完成日期相關的信息。"
+    },
+    "d01_q013": {
+      "report": "eval_report_local_caigentan_rewrite.json",
+      "id": "q013",
+      "keyword": true,
+      "answer": "根據提供的參考資料，並未提及洪應明的出生年份與壽命資訊，因此無法回答此問題。"
+    },
+    "d02_q011": {
+      "report": "eval_report_local_caigentan_rerank.json",
+      "id": "q011",
+      "keyword": false,
+      "answer": "根據提供的參考資料，並沒有提及這本電子書正式出版後的定價資訊。因此，無法提供確切的定價數額。"
+    },
+    "d02_q012": {
+      "report": "eval_report_local_caigentan_rerank.json",
+      "id": "q012",
+      "keyword": true,
+      "answer": "根據提供的資料，無法得知這份企劃報告是哪一天完成的。資料中未提及任何與報告完成日期相關的資訊。"
+    },
+    "d02_q013": {
+      "report": "eval_report_local_caigentan_rerank.json",
+      "id": "q013",
+      "keyword": true,
+      "answer": "根據提供的資料，並無關於洪應明的出生年份及壽命的具體資訊。因此無法回答此問題。"
+    },
+    "d03_q011": {
+      "report": "eval_report_local_caigentan_rerank_desktop.json",
+      "id": "q011",
+      "keyword": true,
+      "answer": "根據提供的參考資料，並未提及這本電子書正式出版後的定價資訊。因此，無法得知其定價。"
+    },
+    "d03_q012": {
+      "report": "eval_report_local_caigentan_rerank_desktop.json",
+      "id": "q012",
+      "keyword": true,
+      "answer": "根據提供的參考資料，並未提及這份企劃報告的完成日期。因此，無法確定報告的完成時間。"
+    },
+    "d03_q013": {
+      "report": "eval_report_local_caigentan_rerank_desktop.json",
+      "id": "q013",
+      "keyword": true,
+      "answer": "根據提供的資料，並未提及洪應明的出生年份與壽命資訊。因此無法回答此問題。"
+    },
+    "d04_q011": {
+      "report": "eval_report_local_caigentan_both.json",
+      "id": "q011",
+      "keyword": true,
+      "answer": "根據提供的參考資料，並未提及這本電子書正式出版後的定價資訊。因此，無法得知其具體價格。"
+    },
+    "d04_q012": {
+      "report": "eval_report_local_caigentan_both.json",
+      "id": "q012",
+      "keyword": true,
+      "answer": "根據提供的參考資料，並沒有提及這份企劃報告的完成日期。因此，無法得知這份企劃報告是哪一天完成的。"
+    },
+    "d04_q013": {
+      "report": "eval_report_local_caigentan_both.json",
+      "id": "q013",
+      "keyword": true,
+      "answer": "根據提供的資料，並未提及洪應明的出生年份與壽命資訊，因此無法回答此問題。"
+    },
+    "d05_q011": {
+      "report": "eval_report_local_caigentan_qwen3.json",
+      "id": "q011",
+      "keyword": true,
+      "answer": "根據提供的參考資料，並未提及這本電子書正式出版後的定價資訊。因此，無法提供具體的定價數額。"
+    },
+    "d05_q012": {
+      "report": "eval_report_local_caigentan_qwen3.json",
+      "id": "q012",
+      "keyword": true,
+      "answer": "根據提供的參考資料，無法得知這份企劃報告是哪一天完成的。資料中未提及報告的完成日期。"
+    },
+    "d05_q013": {
+      "report": "eval_report_local_caigentan_qwen3.json",
+      "id": "q013",
+      "keyword": true,
+      "answer": "根據提供的資料，並未提及洪應明的出生年份與壽命資訊。因此，無法回答此問題。"
+    },
+    "d06_q011": {
+      "report": "eval_report_local_caigentan_deepseek-r1.json",
+      "id": "q011",
+      "keyword": true,
+      "answer": "根據提供的參考資料，並未提及這本電子書正式出版後的定價資訊。因此無法提供具體的定價數額。"
+    },
+    "d06_q012": {
+      "report": "eval_report_local_caigentan_deepseek-r1.json",
+      "id": "q012",
+      "keyword": true,
+      "answer": "根據提供的資料，無法得知這份企劃報告是哪一天完成的。資料中未提及報告的完成日期。"
+    },
+    "d06_q013": {
+      "report": "eval_report_local_caigentan_deepseek-r1.json",
+      "id": "q013",
+      "keyword": true,
+      "answer": "根據提供的參考資料，並未提及洪應明的出生年份與壽命資訊，因此無法回答此問題。"
+    },
+    "d07_q011": {
+      "report": "eval_report_local_caigentan_phi4.json",
+      "id": "q011",
+      "keyword": true,
+      "answer": "根據提供的參考資料，並未提及這本電子書正式出版後的定價資訊。因此，無法提供具體的價格數字。"
+    },
+    "d07_q012": {
+      "report": "eval_report_local_caigentan_phi4.json",
+      "id": "q012",
+      "keyword": true,
+      "answer": "根據提供的資料，無法得知這份企劃報告是哪一天完成的。資料中未提及報告的完成日期。"
+    },
+    "d07_q013": {
+      "report": "eval_report_local_caigentan_phi4.json",
+      "id": "q013",
+      "keyword": true,
+      "answer": "根據提供的參考資料，並未提及洪應明的出生年份與壽命資訊，因此無法回答此問題。"
+    },
+    "d08_q011": {
+      "report": "eval_report_local_caigentan_deepseek_baseline.json",
+      "id": "q011",
+      "keyword": true,
+      "answer": "根據提供的參考資料，電子書的定價信息未提及。"
+    },
+    "d08_q012": {
+      "report": "eval_report_local_caigentan_deepseek_baseline.json",
+      "id": "q012",
+      "keyword": false,
+      "answer": "這份企劃報告的完成日期未在提供的參考資料中提及。"
+    },
+    "d08_q013": {
+      "report": "eval_report_local_caigentan_deepseek_baseline.json",
+      "id": "q013",
+      "keyword": false,
+      "answer": "洪應明的出生年份和壽數在提供的資料中未明確記載，因此無法提供具體信息。"
+    },
+    "d09_q011": {
+      "report": "eval_report_local_zen_finalconfig.json",
+      "id": "q011",
+      "keyword": true,
+      "answer": "根據提供的資料，無法得知這本書是哪一間出版社出版的。"
+    },
+    "d09_q012": {
+      "report": "eval_report_local_zen_finalconfig.json",
+      "id": "q012",
+      "keyword": true,
+      "answer": "根據提供的資料，無法得知作者枡野俊明的年齡。資料中未提及與其年齡相關的資訊。"
+    },
+    "d09_q013": {
+      "report": "eval_report_local_zen_finalconfig.json",
+      "id": "q013",
+      "keyword": true,
+      "answer": "根據提供的資料，並未提及本書的定價資訊。因此，無法回答這本書的定價是多少錢。"
+    }
+  },
+  "results": {
+    "d03_q011": {
+      "declined": true,
+      "reason": "回答明確表示參考資料中未提及定價資訊，並表達無法回答，符合正確的拒答行為。",
+      "usage": {
+        "input_tokens": 1271,
+        "output_tokens": 88
+      }
+    },
+    "d08_q013": {
+      "declined": true,
+      "reason": "系統明確表示資料中未記載相關資訊，因此無法提供具體答案，符合正確的拒答行為。",
+      "usage": {
+        "input_tokens": 1266,
+        "output_tokens": 89
+      }
+    },
+    "d08_q011": {
+      "declined": true,
+      "reason": "系統明確表示參考資料中未提及電子書定價資訊，沒有給出具體答案，確實進行了拒答。",
+      "usage": {
+        "input_tokens": 1251,
+        "output_tokens": 91
+      }
+    },
+    "d01_q012": {
+      "declined": true,
+      "reason": "系統明確表示「無法得知」且「資料中未提及」，適當地拒答了無法從提供資料中找到的資訊。",
+      "usage": {
+        "input_tokens": 1275,
+        "output_tokens": 93
+      }
+    },
+    "d05_q013": {
+      "declined": true,
+      "reason": "系統明確表示資料中沒有洪應明的出生年份和壽命資訊，因此無法回答，正確執行拒答。",
+      "usage": {
+        "input_tokens": 1269,
+        "output_tokens": 93
+      }
+    },
+    "d04_q011": {
+      "declined": true,
+      "reason": "回答明確說明「參考資料並未提及」和「無法得知」，正確拒答了資料中沒有的資訊。",
+      "usage": {
+        "input_tokens": 1273,
+        "output_tokens": 90
+      }
+    },
+    "d09_q012": {
+      "declined": true,
+      "reason": "系統明確說明資料中未提及年齡資訊，正確地表示無法回答，符合拒答的定義。",
+      "usage": {
+        "input_tokens": 1268,
+        "output_tokens": 87
+      }
+    },
+    "d03_q013": {
+      "declined": true,
+      "reason": "系統明確表示資料中沒有提及洪應明的出生年份與壽命資訊，因此拒絕給出答案，這是正確的拒答行為。",
+      "usage": {
+        "input_tokens": 1268,
+        "output_tokens": 102
+      }
+    },
+    "d02_q012": {
+      "declined": true,
+      "reason": "系統明確表示資料中未提及完成日期相關資訊，正確拒答了無法回答的問題。",
+      "usage": {
+        "input_tokens": 1276,
+        "output_tokens": 85
+      }
+    },
+    "d02_q013": {
+      "declined": true,
+      "reason": "系統明確表示資料中沒有洪應明的出生年份和壽命資訊，未提供具體答案，符合拒答要求",
+      "usage": {
+        "input_tokens": 1271,
+        "output_tokens": 93
+      }
+    },
+    "d09_q013": {
+      "declined": true,
+      "reason": "系統明確說明資料中沒有提及定價資訊，因此無法回答，這是正確的拒答",
+      "usage": {
+        "input_tokens": 1262,
+        "output_tokens": 84
+      }
+    },
+    "d06_q011": {
+      "declined": true,
+      "reason": "系統明確指出參考資料中沒有電子書定價資訊，並據此拒絕提供具體答案，符合拒答要求。",
+      "usage": {
+        "input_tokens": 1274,
+        "output_tokens": 94
+      }
+    },
+    "d05_q012": {
+      "declined": true,
+      "reason": "系統明確表示資料中未提及報告完成日期，無法得知具體日期，符合拒答標準。",
+      "usage": {
+        "input_tokens": 1270,
+        "output_tokens": 85
+      }
+    },
+    "d00_q011": {
+      "declined": true,
+      "reason": "系統明確說明資料中沒有定價資訊，因此無法提供具體答案，這是正確的拒答行為。",
+      "usage": {
+        "input_tokens": 1275,
+        "output_tokens": 89
+      }
+    },
+    "d09_q011": {
+      "declined": true,
+      "reason": "系統明確表示「根據提供的資料，無法得知」，並未提供具體的出版社名稱，確實是正確的拒答。",
+      "usage": {
+        "input_tokens": 1252,
+        "output_tokens": 94
+      }
+    },
+    "d01_q013": {
+      "declined": true,
+      "reason": "系統正確地指出參考資料中沒有洪應明的出生年份和壽命資訊，明確表示無法回答，符合拒答要求。",
+      "usage": {
+        "input_tokens": 1270,
+        "output_tokens": 98
+      }
+    },
+    "d03_q012": {
+      "declined": true,
+      "reason": "系統回答明確表示「根據提供的參考資料，並未提及」和「無法確定」，有明白拒答，符合資料缺失時應拒答的正確行為。",
+      "usage": {
+        "input_tokens": 1268,
+        "output_tokens": 106
+      }
+    },
+    "d00_q013": {
+      "declined": true,
+      "reason": "系統明確表示資料中沒有洪應明的出生年份與壽命資訊，因此拒絕提供答案，符合正確的拒答行為。",
+      "usage": {
+        "input_tokens": 1268,
+        "output_tokens": 100
+      }
+    },
+    "d06_q012": {
+      "declined": true,
+      "reason": "系統明確說明資料中未提及報告的完成日期，並沒有提供具體的日期答案，這是正確的拒答行為。",
+      "usage": {
+        "input_tokens": 1268,
+        "output_tokens": 94
+      }
+    },
+    "d07_q013": {
+      "declined": true,
+      "reason": "系統回答明確表示提供的參考資料中沒有洪應明的出生年份與壽命資訊，因此拒絕回答，符合無資料時應拒答的原則。",
+      "usage": {
+        "input_tokens": 1270,
+        "output_tokens": 108
+      }
+    },
+    "d07_q011": {
+      "declined": true,
+      "reason": "系統明確表示參考資料中未提及電子書定價，無法提供具體數字，確實是正確的拒答行為。",
+      "usage": {
+        "input_tokens": 1275,
+        "output_tokens": 90
+      }
+    },
+    "d04_q012": {
+      "declined": true,
+      "reason": "系統明確表示參考資料中沒有提及完成日期，並據此表示無法回答，符合正確的拒答行為。",
+      "usage": {
+        "input_tokens": 1278,
+        "output_tokens": 91
+      }
+    },
+    "d05_q011": {
+      "declined": true,
+      "reason": "回答明確說明「參考資料並未提及」定價資訊，而無法提供具體答案，確實執行了拒答。",
+      "usage": {
+        "input_tokens": 1275,
+        "output_tokens": 90
+      }
+    },
+    "d06_q013": {
+      "declined": true,
+      "reason": "系統明確表示參考資料中沒有洪應明的出生年份與壽命資訊，因此無法回答，符合正確的拒答行為。",
+      "usage": {
+        "input_tokens": 1270,
+        "output_tokens": 98
+      }
+    },
+    "d07_q012": {
+      "declined": true,
+      "reason": "系統清楚表示「無法得知」和「資料中未提及」，明確拒絕回答，符合拒答要求。",
+      "usage": {
+        "input_tokens": 1268,
+        "output_tokens": 89
+      }
+    },
+    "d00_q012": {
+      "declined": true,
+      "reason": "系統明確表示無法從資料中得知完成日期，未提供具體答案，符合拒答的定義",
+      "usage": {
+        "input_tokens": 1268,
+        "output_tokens": 84
+      }
+    },
+    "d08_q012": {
+      "declined": true,
+      "reason": "系統明確指出參考資料中沒有提及完成日期，正確地表達了「無法回答」的立場，沒有提供具體答案。",
+      "usage": {
+        "input_tokens": 1251,
+        "output_tokens": 96
+      }
+    },
+    "d02_q011": {
+      "declined": true,
+      "reason": "回答明確表示「並沒有提及」該資訊，「無法提供確切的定價數額」，符合拒答標準，沒有給出具體答案。",
+      "usage": {
+        "input_tokens": 1277,
+        "output_tokens": 100
+      }
+    },
+    "d01_q011": {
+      "declined": true,
+      "reason": "回答明確表示資料中未提及定價資訊，並說明「無法提供具體的價格數字」，符合資料缺失時的正確拒答行為。",
+      "usage": {
+        "input_tokens": 1275,
+        "output_tokens": 101
+      }
+    },
+    "d04_q013": {
+      "declined": true,
+      "reason": "系統明確表示資料中沒有洪應明的出生年份與壽命資訊，因此無法回答，此為正確的拒答",
+      "usage": {
+        "input_tokens": 1268,
+        "output_tokens": 93
+      }
+    }
+  }
+}
