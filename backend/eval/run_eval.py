@@ -27,6 +27,20 @@ Context Precision 逐段判斷」，跑完整份 15 題的總時間會比之前�
 續跑功能：預設行為是「接續進度」——如果同一個報表檔案已經存在（不管是正常跑完一半
 就中斷，還是被 timeout、資源競爭打斷），會自動讀出裡面已經完成的題目、直接跳過，
 只跑測試集裡還沒出現在報表裡的題目。想整份重新跑過（忽略既有報表），加 --force。
+
+裁判選擇（Phase C）：
+    --judge qwen    （預設）本地 qwen3:8b 逐題判，免費
+    --judge claude  Claude Haiku 4.5 當裁判，結構化輸出，用 Batch API 半價送出
+                    流程：先跑完所有題目的檢索與生成 → 最後一次打包送 batch → 回填報表
+                    中途中斷重跑會接續等待同一個 batch，不會重複付費
+    --limit N       只跑測試集前 N 題（試跑用）
+
+    python run_eval.py --testset eval_testset_caigentan.json --category-id 3 --rerank --judge claude --limit 3
+
+不論哪個裁判，都會額外跑兩項免費的規則檢查：
+  - 拒答雙軌：out_of_scope 題同時記錄關鍵字判斷（correctly_declined_keyword）與裁判判斷
+  - 引文逐字檢查：答案裡「」『』包住、6 字以上的引文，必須一字不差出現在檢索原文中，
+    否則記為 quote_mismatch（只當警示，不併入忠實度分數；LLM 裁判抓不到「引文被改幾個字」）
 """
 import argparse
 import asyncio
@@ -71,6 +85,8 @@ def _source_text(s: dict) -> str:
     答案裡出自第 121 字之後的內容全部被誤判成「編造」
     """
     return s.get("text") or s.get("snippet", "")
+
+
 # perplexity 用哪個模型跑，跟 API_URL 選的生成模型無關（perplexity 是裸問題不經 RAG），
 # 兩者對不上時（例如打雲端 Gemini 但這裡填 phi4）這個數字本來就沒有跨環境比較的意義，
 # 只在同一個 LLM_MODEL 前後測（比如微調前後）才有意義
@@ -177,6 +193,34 @@ def compute_mrr(expected, returned_sources) -> float | None:
 def check_declined(answer: str) -> bool:
     """檢查模型有沒有老實說『資料不足』，而不是硬掰答案"""
     return any(kw in answer for kw in DECLINE_KEYWORDS)
+
+
+# 引文逐字檢查：抓「」或『』包住的內容，6 字以上才檢查（避免書名、短詞誤判）
+QUOTE_PATTERN = re.compile(r"[「『]([^「」『』\n]{6,}?)[」』]")
+QUOTE_MIN_LEN = 6
+_QUOTE_TRAIL = "。，、！？；：.,!?;: "
+
+
+def _normalize_for_quote(text: str) -> str:
+    """去掉所有空白，避免 PDF 斷行、全半形空格造成的假警報"""
+    return re.sub(r"\s+", "", text)
+
+
+def check_quotes(answer: str, sources: list[dict]) -> dict | None:
+    """
+    LLM 裁判的盲點補丁（C-4 發現）：引文被改了幾個字，裁判只看大意會判「有根據」。
+    這裡純用程式比對：答案中每段引文，去掉結尾標點後，必須逐字出現在檢索原文裡。
+    回傳 None 代表答案裡沒有需要檢查的引文。
+    """
+    quotes = [q.strip(_QUOTE_TRAIL) for q in QUOTE_PATTERN.findall(answer)]
+    quotes = [q for q in quotes if len(
+        _normalize_for_quote(q)) >= QUOTE_MIN_LEN]
+    if not quotes:
+        return None
+    haystack = _normalize_for_quote(
+        "\n".join(_source_text(s) for s in sources))
+    mismatched = [q for q in quotes if _normalize_for_quote(q) not in haystack]
+    return {"quotes": quotes, "mismatched": mismatched, "quote_mismatch": bool(mismatched)}
 
 
 async def get_perplexity(question: str, llm_model: str) -> float | None:
@@ -332,11 +376,20 @@ async def evaluate_one(case: dict, bleu, rouge, api_url: str, args) -> dict:
         "generated_answer": answer,
     }
 
+    use_claude = args.judge == "claude"
+    row["judge"] = "claude" if use_claude else args.judge_model
+
     if case["category"] == "out_of_scope":
         # 這類題目不算 BLEU/ROUGE（標準答案本來就是「不知道」，字面比對沒意義），
         # 同樣的道理，Faithfulness/Context Precision 也跳過——這兩個指標本質上是
         # 拿「答案」或「檢索段落」去跟問題比對，out_of_scope 題目沒有這種比對基準
-        row["correctly_declined"] = check_declined(answer)
+        # 關鍵字判斷一律保留（免費、可對照）；Claude 模式下最終判決改用 Claude，等 batch 回填
+        row["correctly_declined_keyword"] = check_declined(answer)
+        if use_claude:
+            row["correctly_declined"] = None
+            row["judge_pending"] = True
+        else:
+            row["correctly_declined"] = row["correctly_declined_keyword"]
     else:
         ref = case["reference_answer"]
         # BLEU/ROUGE 底層是照空白切詞，中文句子沒有空白會被當成一個巨大 token，
@@ -356,15 +409,96 @@ async def evaluate_one(case: dict, bleu, rouge, api_url: str, args) -> dict:
         # 存下實際回傳的來源，source_hit 對不上時可以回頭核對是不是差一頁
         row["returned_sources"] = result["sources"]
         # 記錄這題裁判看到的是完整原文還是 120 字預覽，避免新舊報表混在一起比較
-        row["judge_context"] = "full_text" if all(s.get("text") for s in result["sources"]) else "snippet"
+        row["judge_context"] = "full_text" if all(
+            s.get("text") for s in result["sources"]) else "snippet"
 
-        # 這兩個指標都要額外呼叫 JUDGE_MODEL 當裁判，是這次整合進來、
-        # 讓每題耗時明顯拉長的主要原因
-        row["faithfulness"] = await check_faithfulness(case["question"], answer, result["sources"], args.judge_model)
-        row["context_precision"] = await check_context_precision(case["question"], result["sources"], args.judge_model)
+        row["quote_check"] = check_quotes(answer, result["sources"])
+
+        if use_claude:
+            # Claude 模式：先不判，全部題目跑完後一次打包成 batch（半價）
+            row["faithfulness"] = None
+            row["context_precision"] = None
+            row["judge_pending"] = bool(result["sources"])
+        else:
+            # 這兩個指標都要額外呼叫 JUDGE_MODEL 當裁判，是這次整合進來、
+            # 讓每題耗時明顯拉長的主要原因
+            row["faithfulness"] = await check_faithfulness(case["question"], answer, result["sources"], args.judge_model)
+            row["context_precision"] = await check_context_precision(case["question"], result["sources"], args.judge_model)
 
     row["perplexity"] = await get_perplexity(case["question"], args.llm_model)
     return row
+
+
+def judge_pending_with_claude(results: list[dict], state_path: Path) -> float:
+    """
+    把所有 judge_pending 的題目打包成一個 batch 送給 Claude，結果回填到 row。
+    回傳這次的花費（美元）。失敗的題目維持 judge_pending=True，下次重跑會再送。
+    """
+    # 延遲 import：claude_judge 本身會 import run_eval，放在檔案頂端會循環引用；
+    # 而且 qwen 模式完全用不到 anthropic，不該因為沒裝 SDK 就整支跑不起來
+    import claude_judge as cj
+
+    requests = []
+    for row in results:
+        if not row.get("judge_pending"):
+            continue
+        q, a = row["question"], row["generated_answer"]
+        if row["category"] == "out_of_scope":
+            requests.append((f"d_{row['id']}", "decline", {
+                            "question": q, "answer": a}))
+        else:
+            src = row.get("returned_sources", [])
+            requests.append((f"f_{row['id']}", "faithfulness", {
+                            "question": q, "answer": a, "sources": src}))
+            requests.append((f"cp_{row['id']}", "context_precision", {
+                            "question": q, "sources": src}))
+
+    if not requests:
+        return 0.0
+
+    est_in = sum(cj.estimate_tokens(cj.build_params(k, p))
+                 for _, k, p in requests)
+    est_cost = (est_in / 1e6 * cj.PRICE_IN + len(requests) *
+                250 / 1e6 * cj.PRICE_OUT) * cj.BATCH_DISCOUNT
+    print(
+        f"\n[Claude 裁判] 模型={cj.MODEL}  送出 {len(requests)} 個判斷  預估花費約 ${est_cost:.3f}（batch 半價）")
+
+    out = cj.run_batch(requests, state_path)
+
+    usages = []
+    by_id = {row["id"]: row for row in results}
+    failed = set()
+    for cid, res in out.items():
+        prefix, qid = cid.split("_", 1)
+        row = by_id[qid]
+        if "error" in res:
+            failed.add(qid)
+            row["judge_error"] = res["error"]
+            continue
+        usages.append(res.pop("usage"))
+        if prefix == "d":
+            row["correctly_declined"] = res["declined"]
+            row["decline_claude_reason"] = res["reason"]
+        elif prefix == "f":
+            row["faithfulness"] = res
+        else:
+            res.pop("missing_indices", None)
+            row["context_precision"] = res
+
+    for row in results:
+        if row.get("judge_pending") and row["id"] not in failed:
+            row.pop("judge_pending", None)
+            row.pop("judge_error", None)
+
+    # 全部成功就刪掉 batch 狀態檔：否則 --force 重跑時題號組合相同，
+    # run_batch 會誤以為是同一批而直接拿「舊答案」的判決回來
+    if not failed:
+        state_path.unlink(missing_ok=True)
+
+    cost = cj.cost_of(usages, batch=True)
+    print(f"[Claude 裁判] 完成，實際花費 ${cost:.4f}"
+          + (f"；{len(failed)} 題失敗（{sorted(failed)}），重跑同一指令會只重送失敗的題目" if failed else ""))
+    return cost
 
 
 def summarize(results: list[dict]) -> dict:
@@ -387,7 +521,12 @@ def summarize(results: list[dict]) -> dict:
         vals = [r[key][subkey] for r in results if r.get(key) is not None]
         return sum(1 for v in vals if v) / len(vals) if vals else None
 
+    oos = [r for r in results if r.get("category") == "out_of_scope"]
+    quote_rows = [r for r in results if r.get("quote_check")]
+
     return {
+        "judge": sorted({r.get("judge", DEFAULT_JUDGE_MODEL) for r in results}),
+        "judge_pending": sorted(r["id"] for r in results if r.get("judge_pending")),
         "total_cases": len(results),
         "avg_bleu": avg("bleu"),
         "avg_rouge_l": avg("rouge_l"),
@@ -395,6 +534,18 @@ def summarize(results: list[dict]) -> dict:
         "source_hit_rate": rate("source_hit"),
         "avg_mrr": avg("mrr"),
         "decline_accuracy": rate("correctly_declined"),
+        # 舊報表沒有 _keyword 欄位，那時 correctly_declined 本身就是關鍵字判斷
+        "decline_accuracy_keyword": (
+            sum(1 for r in oos if r.get("correctly_declined_keyword",
+                r.get("correctly_declined"))) / len(oos)
+            if oos else None),
+        # 關鍵字與裁判判斷不一致的題目，通常就是關鍵字清單漏掉的說法
+        "decline_disagreements": sorted(
+            r["id"] for r in oos
+            if "correctly_declined_keyword" in r and r.get("correctly_declined") is not None
+            and r["correctly_declined_keyword"] != r["correctly_declined"]),
+        "quote_checked_cases": len(quote_rows),
+        "quote_mismatch_cases": sorted(r["id"] for r in quote_rows if r["quote_check"]["quote_mismatch"]),
         "faithfulness_rate": rate_nested("faithfulness", "faithful"),
         "avg_context_precision": avg_nested("context_precision", "context_precision"),
         "avg_context_precision_flat": avg_nested("context_precision", "context_precision_flat"),
@@ -418,6 +569,9 @@ def build_report_path(args) -> Path:
         parts.append("rerank")
     if args.rewrite:
         parts.append("rewrite")
+    # Claude 裁判的報表另存一份，避免跟 qwen 裁判的舊報表續跑混在一起
+    if args.judge == "claude":
+        parts.append("claude")
     return REPORT_DIR / f"eval_report_{'_'.join(parts)}.json"
 
 
@@ -441,6 +595,10 @@ def parse_args():
                         "跟 API_URL 實際生成用的模型無關，兩者對不上時這個數字沒有跨環境比較意義")
     parser.add_argument("--judge-model", default=DEFAULT_JUDGE_MODEL,
                         help=f"faithfulness/context_precision 裁判模型（預設 {DEFAULT_JUDGE_MODEL}）")
+    parser.add_argument("--judge", choices=["qwen", "claude"], default="qwen",
+                        help="裁判：qwen（本地免費，預設）或 claude（Haiku 4.5，Batch API 半價，需 backend/.env 的 ANTHROPIC_API_KEY）")
+    parser.add_argument("--limit", type=int, default=None,
+                        help="只跑測試集前 N 題（試跑用）；之後不加 --limit 重跑同一指令會接續跑完剩下的題目")
     parser.add_argument("--force", action="store_true",
                         help="忽略已存在的報表，整份重新跑過（預設是接續進度，跳過報表裡已經有的題目）")
     return parser.parse_args()
@@ -456,6 +614,13 @@ async def main():
     report_path.parent.mkdir(parents=True, exist_ok=True)
 
     testset = json.loads(testset_path.read_text(encoding="utf-8"))
+    if args.limit:
+        testset["test_cases"] = testset["test_cases"][:args.limit]
+        print(f"[limit] 只跑前 {args.limit} 題")
+
+    # Claude batch 的進度檔，跟報表同名放在 claude_judge/ 底下
+    batch_state_path = SCRIPT_DIR / "claude_judge" / \
+        f"batch_state_{report_path.stem}.json"
 
     if args.category_id is not None:
         for case in testset["test_cases"]:
@@ -465,7 +630,7 @@ async def main():
     print(f"[設定] env={args.env}  api_url={api_url}")
     print(
         f"[設定] testset={testset_path.name}  rerank={args.rerank}  rewrite={args.rewrite}")
-    print(f"[設定] report={report_path.name}")
+    print(f"[設定] report={report_path.name}  judge={args.judge}")
 
     # 續跑邏輯：預設行為是接續進度。如果同一個 report_path 已經有內容
     # （不管是正常跑完一半就中斷、還是被 timeout 打斷），把裡面已經有
@@ -487,6 +652,9 @@ async def main():
             print(f"[續跑] 想整份重新跑過的話，改用 --force")
     elif report_path.exists() and args.force:
         print(f"[強制重跑] --force 已指定，忽略既有報表 {report_path.name}")
+    if args.force:
+        # 舊答案的 batch 進度不能沿用到新答案上
+        batch_state_path.unlink(missing_ok=True)
 
     bleu = evaluate.load("bleu")
     rouge = evaluate.load("rouge")
@@ -512,8 +680,20 @@ async def main():
             encoding="utf-8",
         )
 
+    judge_cost = None
+    if args.judge == "claude" and any(r.get("judge_pending") for r in results):
+        # 先把「生成完、還沒判」的狀態存檔，batch 等待中斷也不會丟掉生成結果
+        report_path.write_text(
+            json.dumps({"summary": summarize(results),
+                       "details": results}, ensure_ascii=False, indent=2),
+            encoding="utf-8",
+        )
+        judge_cost = judge_pending_with_claude(results, batch_state_path)
+
     total_elapsed = time.perf_counter() - total_start
     summary = summarize(results)
+    if judge_cost is not None:
+        summary["judge_cost_usd"] = round(judge_cost, 4)
     # 這次執行（本次 session）花的時間，不含之前中斷前已跑掉的部分
     summary["total_elapsed_sec"] = round(total_elapsed, 1)
 
@@ -529,7 +709,9 @@ async def main():
         print(
             f"\n本次執行耗時 {total_elapsed:.1f} 秒，新跑了 {newly_run} 題（平均每題 {total_elapsed/newly_run:.1f} 秒）")
     else:
-        print(f"\n報表裡的題目已經全部跑完，這次沒有新增任何題目（如果想重跑，用 --force）")
+        print(f"\n報表裡的題目已經全部跑完，這次沒有新增生成任何題目（如果想重跑，用 --force）")
+    if summary.get("judge_pending"):
+        print(f"[注意] 還有題目沒判完：{summary['judge_pending']}，重跑同一指令即可補判")
     print(f"完整報表寫進 {report_path}")
 
 
