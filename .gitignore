@@ -19,3 +19,6 @@ repomix-*.xml
 *.log
 *.snapshot
 orchestrate_log.txt
+# repomix 打包檔（給 AI 分析用，不進版控）
+*repomix*.xml
+phaseC-summaries.xml
