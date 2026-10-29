@@ -37,6 +37,17 @@ Context Precision 逐段判斷」，跑完整份 15 題的總時間會比之前�
 
     python run_eval.py --testset eval_testset_caigentan.json --category-id 3 --rerank --judge claude --limit 3
 
+評估哪一套系統（Phase B）：
+    --api rag          （預設）原本的 /api/query，qwen3:14b 寫答案
+    --api agent        /api/agent/query，Claude 自己決定搜幾次、讀哪幾頁
+    --api agent-fixed  對照組：固定撈一次，改由 Claude 寫答案（用來分清楚「換模型」跟「自己查」的效果）
+
+    python run_eval.py --testset eval_testset_caigentan.json --category-id 3 --api agent --judge claude
+
+    agent 模式的 returned_sources 是它看過的「全部」段落與整頁（可能超過 5 筆），
+    所以 context_precision 衡量的是「它看過的資料裡有多少是相關的」，
+    source_hit / MRR 的排名是「被看到的先後順序」，跟固定撈 5 段的 rag 模式意義不完全相同。
+
 不論哪個裁判，都會額外跑兩項免費的規則檢查：
   - 拒答雙軌：out_of_scope 題同時記錄關鍵字判斷（correctly_declined_keyword）與裁判判斷
   - 引文逐字檢查：答案裡「」『』包住、6 字以上的引文，必須一字不差出現在檢索原文中，
@@ -61,10 +72,17 @@ SCRIPT_DIR = Path(__file__).parent
 TESTSET_DIR = SCRIPT_DIR / "testsets"
 REPORT_DIR = SCRIPT_DIR / "reports"
 
-API_URLS = {
-    "local": "http://127.0.0.1:8000/api/query",
-    "cloud": "https://dokd4w6bwden.cloudfront.net/api/query",
+API_BASES = {
+    "local": "http://127.0.0.1:8000",
+    "cloud": "https://dokd4w6bwden.cloudfront.net",
 }
+
+# --api：要評估哪一套系統（Phase B）
+#   rag         /api/query：固定撈 5 段，qwen3:14b 寫答案（原本的系統）
+#   agent       /api/agent/query：Claude 自己決定怎麼查（use_tools=true）
+#   agent-fixed /api/agent/query：對照組，固定撈 5 段，只是改由 Claude 寫答案（use_tools=false）
+API_PATHS = {"rag": "/api/query", "agent": "/api/agent/query",
+             "agent-fixed": "/api/agent/query"}
 
 OLLAMA_URL = os.getenv("OLLAMA_URL", "http://100.89.23.28:11434")
 
@@ -107,20 +125,26 @@ def strip_think_tags(text: str) -> str:
 
 
 async def query_rag(api_url: str, question: str, category_id=None, top_k: int = 5,
-                    use_rewrite: bool = False, use_rerank: bool = False) -> dict:
+                    use_rewrite: bool = False, use_rerank: bool = False, api: str = "rag") -> dict:
     """
-    真正打 /api/query，模擬前端行為。
+    真正打 /api/query（或 /api/agent/query），模擬前端行為。
     這支端點回的是 SSE 格式，這裡的解析邏輯跟 useSSE.js 是同一套邏輯，
     只是從 JS 換成 Python 寫一次：累積 buffer、按換行切、認 event/data。
+    agent 端點多了 step（工具呼叫）、usage（token 與花費）、error 三種事件。
     """
     sources = []
     answer_parts = []
-    async with httpx.AsyncClient(timeout=120.0) as client:
-        async with client.stream(
-            "POST", api_url,
-            json={"question": question, "category_id": category_id, "top_k": top_k,
-                  "use_rewrite": use_rewrite, "use_rerank": use_rerank},
-        ) as resp:
+    steps = []
+    usage = None
+    if api == "rag":
+        body = {"question": question, "category_id": category_id, "top_k": top_k,
+                "use_rewrite": use_rewrite, "use_rerank": use_rerank}
+    else:
+        body = {"question": question, "category_id": category_id, "top_k": top_k,
+                "use_tools": api == "agent"}
+    # agent 可能要跑好幾輪工具呼叫，給比較長的等待時間
+    async with httpx.AsyncClient(timeout=120.0 if api == "rag" else 300.0) as client:
+        async with client.stream("POST", api_url, json=body) as resp:
             resp.raise_for_status()
             buffer = ""
             event_type = ""
@@ -137,7 +161,13 @@ async def query_rag(api_url: str, question: str, category_id=None, top_k: int = 
                             sources = data
                         elif event_type == "token":
                             answer_parts.append(data)
-    return {"answer": "".join(answer_parts), "sources": sources}
+                        elif event_type == "step":
+                            steps.append(data)
+                        elif event_type == "usage":
+                            usage = data
+                        elif event_type == "error":
+                            raise RuntimeError(f"後端回報錯誤：{data.get('detail')}")
+    return {"answer": "".join(answer_parts), "sources": sources, "steps": steps, "usage": usage}
 
 
 def _parse_expected_pages(expected: dict) -> set[int] | None:
@@ -202,8 +232,8 @@ _QUOTE_TRAIL = "。，、！？；：.,!?;: "
 
 
 def _normalize_for_quote(text: str) -> str:
-    """去掉所有空白，避免 PDF 斷行、全半形空格造成的假警報"""
-    return re.sub(r"\s+", "", text)
+    """去掉所有空白與 Markdown 粗體/斜體符號（* _），避免 PDF 斷行或答案排版造成的假警報"""
+    return re.sub(r"[\s*_]+", "", text)
 
 
 def check_quotes(answer: str, sources: list[dict]) -> dict | None:
@@ -365,7 +395,7 @@ async def check_context_precision(question: str, sources: list[dict], judge_mode
 async def evaluate_one(case: dict, bleu, rouge, api_url: str, args) -> dict:
     result = await query_rag(
         api_url, case["question"], category_id=case.get("category_id"),
-        use_rewrite=args.rewrite, use_rerank=args.rerank,
+        use_rewrite=args.rewrite, use_rerank=args.rerank, api=args.api,
     )
     answer = strip_think_tags(result["answer"])
 
@@ -378,6 +408,11 @@ async def evaluate_one(case: dict, bleu, rouge, api_url: str, args) -> dict:
 
     use_claude = args.judge == "claude"
     row["judge"] = "claude" if use_claude else args.judge_model
+    row["api"] = args.api
+    if args.api != "rag":
+        # agent 的查詢過程與花費：搜了幾次、讀了哪幾頁、花多少錢
+        row["agent_steps"] = result["steps"]
+        row["agent_usage"] = result["usage"]
 
     if case["category"] == "out_of_scope":
         # 這類題目不算 BLEU/ROUGE（標準答案本來就是「不知道」，字面比對沒意義），
@@ -414,7 +449,13 @@ async def evaluate_one(case: dict, bleu, rouge, api_url: str, args) -> dict:
 
         row["quote_check"] = check_quotes(answer, result["sources"])
 
-        if use_claude:
+        if not result["sources"]:
+            # 沒查任何資料就回答（例如 agent 反問使用者），沒有東西可以判，直接算「沒有根據」，
+            # 否則這題會被跳過、不算進分母，忠實度看起來反而變高
+            row["faithfulness"] = {"faithful": False, "unsupported_claims": [],
+                                   "verdict_raw": "沒有查任何資料就回答，視為沒有根據", "no_sources": True}
+            row["context_precision"] = None
+        elif use_claude:
             # Claude 模式：先不判，全部題目跑完後一次打包成 batch（半價）
             row["faithfulness"] = None
             row["context_precision"] = None
@@ -523,9 +564,11 @@ def summarize(results: list[dict]) -> dict:
 
     oos = [r for r in results if r.get("category") == "out_of_scope"]
     quote_rows = [r for r in results if r.get("quote_check")]
+    agent_rows = [r for r in results if r.get("agent_usage")]
 
     return {
         "judge": sorted({r.get("judge", DEFAULT_JUDGE_MODEL) for r in results}),
+        "api": sorted({r.get("api", "rag") for r in results}),
         "judge_pending": sorted(r["id"] for r in results if r.get("judge_pending")),
         "total_cases": len(results),
         "avg_bleu": avg("bleu"),
@@ -546,6 +589,15 @@ def summarize(results: list[dict]) -> dict:
             and r["correctly_declined_keyword"] != r["correctly_declined"]),
         "quote_checked_cases": len(quote_rows),
         "quote_mismatch_cases": sorted(r["id"] for r in quote_rows if r["quote_check"]["quote_mismatch"]),
+        # agent 才有：寫答案花的錢（不含裁判）、平均每題呼叫幾次工具、每題撈了幾段資料
+        "agent_cost_usd": (round(sum(r["agent_usage"]["cost_usd"] for r in agent_rows), 4)
+                           if agent_rows else None),
+        "avg_tool_calls": (sum(r["agent_usage"]["tool_calls"] for r in agent_rows) / len(agent_rows)
+                           if agent_rows else None),
+        "avg_sources_seen": (sum(len(r.get("returned_sources", [])) for r in agent_rows
+                                 if r.get("category") != "out_of_scope")
+                             / max(1, sum(1 for r in agent_rows if r.get("category") != "out_of_scope"))
+                             if agent_rows else None),
         "faithfulness_rate": rate_nested("faithfulness", "faithful"),
         "avg_context_precision": avg_nested("context_precision", "context_precision"),
         "avg_context_precision_flat": avg_nested("context_precision", "context_precision_flat"),
@@ -565,6 +617,8 @@ def build_report_path(args) -> Path:
     testset_stem = Path(args.testset).stem.replace(
         "eval_testset_", "").replace("eval_testset", "base")
     parts = [args.env, testset_stem]
+    if args.api != "rag":
+        parts.append(args.api.replace("-", ""))   # agent / agentfixed
     if args.rerank:
         parts.append("rerank")
     if args.rewrite:
@@ -595,6 +649,9 @@ def parse_args():
                         "跟 API_URL 實際生成用的模型無關，兩者對不上時這個數字沒有跨環境比較意義")
     parser.add_argument("--judge-model", default=DEFAULT_JUDGE_MODEL,
                         help=f"faithfulness/context_precision 裁判模型（預設 {DEFAULT_JUDGE_MODEL}）")
+    parser.add_argument("--api", choices=list(API_PATHS), default="rag",
+                        help="評估哪一套系統：rag（原本的 qwen3 RAG，預設）、agent（Claude 自己查）、"
+                        "agent-fixed（對照組：固定撈一次，Claude 寫答案）")
     parser.add_argument("--judge", choices=["qwen", "claude"], default="qwen",
                         help="裁判：qwen（本地免費，預設）或 claude（Haiku 4.5，Batch API 半價，需 backend/.env 的 ANTHROPIC_API_KEY）")
     parser.add_argument("--limit", type=int, default=None,
@@ -606,7 +663,9 @@ def parse_args():
 
 async def main():
     args = parse_args()
-    api_url = API_URLS[args.env]
+    api_url = API_BASES[args.env] + API_PATHS[args.api]
+    if args.api != "rag" and (args.rerank or args.rewrite):
+        print("[注意] agent 端點固定使用 rerank、不使用 rewrite，--rerank / --rewrite 只影響報表檔名")
     testset_path = TESTSET_DIR / \
         args.testset if not Path(
             args.testset).is_absolute() else Path(args.testset)
@@ -630,7 +689,8 @@ async def main():
     print(f"[設定] env={args.env}  api_url={api_url}")
     print(
         f"[設定] testset={testset_path.name}  rerank={args.rerank}  rewrite={args.rewrite}")
-    print(f"[設定] report={report_path.name}  judge={args.judge}")
+    print(
+        f"[設定] report={report_path.name}  api={args.api}  judge={args.judge}")
 
     # 續跑邏輯：預設行為是接續進度。如果同一個 report_path 已經有內容
     # （不管是正常跑完一半就中斷、還是被 timeout 打斷），把裡面已經有
