@@ -26,3 +26,8 @@ eval/
 # Docker 自身設定檔不需要複製進自己
 Dockerfile
 .dockerignore
+# Lambda 用不到的其他資料夾與部署暫存檔
+mcp_server/
+finetune/
+*-env.json
+*-secret.json
