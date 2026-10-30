@@ -8,12 +8,18 @@
 
 流程：(可選)query rewrite → dense 檢索 + BM25 檢索 → RRF 融合 → (可選)rerank 精排
 """
+import os
 from typing import Optional
 
 from services.embedding import get_dense_embedding, bm25_scores, reciprocal_rank_fusion
 from services.vector_store import search_dense, get_bm25_index
-from services.reranker import rerank
 from services.llm import rewrite_query
+
+# rerank 只在本機開：reranker 模型約 2GB、靠 FlagEmbedding 本機載入，
+# 雲端 Lambda 沒裝這個套件（塞進去冷啟動太慢、映像檔太大）。
+# 不能在檔案開頭 import reranker，否則雲端一載入這支模組就整個後端起不來
+RAG_ENV = os.getenv("RAG_ENV", "local")
+RERANK_AVAILABLE = RAG_ENV != "cloud"
 
 
 class EmptyCategoryError(Exception):
@@ -33,6 +39,10 @@ async def retrieve(
     chunk_id / document_id / category_id / chunk_index / page_number /
     text（完整原文）/ filename / original_name
     """
+    if use_rerank and not RERANK_AVAILABLE:
+        print("[rerank] 雲端環境沒有 reranker，這次改用 RRF 排序結果")
+        use_rerank = False
+
     search_text = question
     if use_rewrite:
         search_text = await rewrite_query(question)
@@ -54,7 +64,8 @@ async def retrieve(
 
     top_bm25_indices = bm25_scores(bm25, search_text, n=recall_k)
     sparse_ids = [all_chunks[i]["id"] for i in top_bm25_indices]
-    sparse_map = {all_chunks[i]["id"]: all_chunks[i]["payload"] for i in top_bm25_indices}
+    sparse_map = {all_chunks[i]["id"]: all_chunks[i]
+                  ["payload"] for i in top_bm25_indices}
 
     # 4. RRF fusion
     fused_ids = reciprocal_rank_fusion(dense_ids, sparse_ids)
@@ -64,13 +75,18 @@ async def retrieve(
     #    {**payload, "chunk_id": id} 是複製一份新的 dict，不會改到 BM25 快取裡的原始 payload
     candidate_size = 30 if use_rerank else top_k
     candidate_ids = fused_ids[:candidate_size]
-    candidates = [{**merged_map[id], "chunk_id": id} for id in candidate_ids if id in merged_map]
+    candidates = [{**merged_map[id], "chunk_id": id}
+                  for id in candidate_ids if id in merged_map]
 
     if use_rerank:
+        # 延遲載入：只有真的要 rerank 時才 import FlagEmbedding
+        from services.reranker import rerank
         # rerank 用「原問題」而不是改寫後的句子，跟重構前的行為一致
         top_chunks = rerank(question, candidates, top_k=top_k)
-        rrf_order = [f"{c['original_name']} p.{c['page_number']}" for c in candidates[:top_k]]
-        rerank_order = [f"{c['original_name']} p.{c['page_number']}" for c in top_chunks]
+        rrf_order = [
+            f"{c['original_name']} p.{c['page_number']}" for c in candidates[:top_k]]
+        rerank_order = [
+            f"{c['original_name']} p.{c['page_number']}" for c in top_chunks]
         print(f"[rerank] RRF 前 {top_k}：{rrf_order}")
         print(f"[rerank] rerank 後前 {top_k}：{rerank_order}")
     else:
@@ -80,7 +96,8 @@ async def retrieve(
     print("\n=== Dense Search Scores ===")
     for r in dense_results:
         p = r.payload
-        print(f"  [{r.score:.4f}] {p['original_name']} p.{p['page_number']} chunk{p['chunk_index']}")
+        print(
+            f"  [{r.score:.4f}] {p['original_name']} p.{p['page_number']} chunk{p['chunk_index']}")
     print(f"=== Top {top_k} after RRF/rerank ===")
     for i, c in enumerate(top_chunks):
         print(f"  [{i+1}] {c['original_name']} p.{c['page_number']}")
