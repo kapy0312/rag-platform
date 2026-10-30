@@ -1,0 +1,4 @@
+__pycache__/
+*.pyc
+*.json
+smoke_test.py

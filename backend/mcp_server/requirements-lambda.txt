@@ -1,0 +1,6 @@
+# Lambda 容器用（Linux）。本機 rag-mcp 環境仍用 requirements.txt
+mcp==2.3.0
+httpx
+uvicorn
+# 私人入口從 Secrets Manager 讀密碼用
+boto3
