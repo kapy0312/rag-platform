@@ -47,6 +47,10 @@ const MODES = [
   { value: "agent", label: "Claude Agent", hint: "自己查資料，付費" },
 ];
 
+// 雲端版沒有 Anthropic 金鑰（避免公開網站被亂打而花錢），build 時用 VITE_ENABLE_AGENT=false 隱藏 agent 切換。
+// 本機 npm run dev 沒設定這個變數，預設顯示
+const AGENT_ENABLED = import.meta.env.VITE_ENABLE_AGENT !== "false";
+
 // 收合狀態下的一行摘要：依檔名分組列出頁碼，例如「納瓦爾寶典.pdf p.186、p.173」
 // agent 讀過的整頁原文標成「p.1（整頁）」，跟搜尋到的段落區分
 function summarizeSources(sources) {
@@ -201,7 +205,8 @@ export default function ChatPanel({ categories, selectedCategory }) {
           ))}
         </select>
 
-        {/* 回答模式切換：查詢中不能切，避免同一則回答混到兩種模式 */}
+        {/* 回答模式切換：查詢中不能切，避免同一則回答混到兩種模式；雲端版不顯示 */}
+        {AGENT_ENABLED && (
         <div className="flex items-center gap-2 ml-auto">
           <span className="text-xs text-slate-400">回答模式：</span>
           <div className="flex rounded-lg border border-slate-700 overflow-hidden">
@@ -224,6 +229,7 @@ export default function ChatPanel({ categories, selectedCategory }) {
             ))}
           </div>
         </div>
+        )}
       </div>
 
       {/* Messages */}
