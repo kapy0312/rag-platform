@@ -1,0 +1,5 @@
+# 先依 README 安裝 paddlepaddle-gpu（要從 PaddlePaddle 的套件來源安裝，不在 PyPI 預設來源）
+# 以下版本是在 RTX 5060 Ti（Blackwell）+ Windows 11 實際跑通的組合
+paddleocr[doc-parser]==3.7.0
+paddlex==3.7.2
+flask

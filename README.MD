@@ -37,7 +37,7 @@
 
 **檢索與生成**
 - PDF 上傳、背景處理、狀態輪詢；分類管理
-- 掃描頁 OCR：逐頁判斷，讀不到文字層的掃描頁才做 OCR（本機 PaddleOCR-VL 服務／雲端 Gemini 看圖轉文字，雲端每份上限 100 頁），混合型 PDF 也能完整收錄
+- 掃描頁 OCR：逐頁判斷，讀不到文字層的掃描頁才做 OCR（本機 `ocr_service/` 的 PaddleOCR-VL／雲端 Gemini 看圖轉文字，雲端每份上限 100 頁），混合型 PDF 也能完整收錄
 - 手刻 sliding window 切段（800 字、重疊 150），保留字元位置到原始頁碼的對應
 - 混合檢索：bge-m3 向量 + BM25（自製中文 bigram 斷詞）各撈 30 段 → RRF 合併 → bge-reranker-v2-m3 選 5 段
 - SSE 串流回答，可中途停止；出處卡片顯示檔名、頁碼、原文；回答以 Markdown 顯示
@@ -112,6 +112,7 @@ backend/
 │   ├── agent.py            # Claude tool-use 迴圈
 │   ├── pages.py            # 讀整頁原文（本機磁碟 / S3）
 │   ├── processor.py        # PDF 解析 + 切段 + 向量化
+│   ├── ocr.py              # 掃描頁 OCR（本機 ocr_service／雲端 Gemini）
 │   ├── embedding.py        # bge-m3（Ollama / DeepInfra）+ BM25 斷詞
 │   ├── reranker.py         # bge-reranker-v2-m3（僅本機）
 │   ├── llm.py              # 生成（Ollama / Gemini）
@@ -119,6 +120,7 @@ backend/
 ├── mcp_server/             # MCP Server（stdio / HTTP）、Dockerfile、smoke_test
 └── eval/                   # run_eval.py、Claude 裁判、題庫、報表
 frontend/src/               # React + Vite + Tailwind（ChatPanel、useSSE 等）
+ocr_service/                # 本機 OCR 服務（PaddleOCR-VL，獨立 conda 環境）
 docs/                       # 評估報告、開發紀錄、架構圖、技術選型
 ```
 
@@ -149,7 +151,7 @@ npm run dev        # http://localhost:5173
 |---|---|
 | `RAG_ENV` | `local`（預設）或 `cloud` |
 | `OLLAMA_URL` | Ollama 位址，例如 `http://localhost:11434` |
-| `OCR_URL` | 本機 OCR 服務位址（PaddleOCR-VL），例如 `http://localhost:3004`；沒設定時遇到掃描頁會報錯並列出頁碼 |
+| `OCR_URL` | 本機 OCR 服務位址，例如 `http://localhost:3010`；沒設定時遇到掃描頁會報錯並列出頁碼。服務的安裝與啟動見 [ocr_service/README.md](ocr_service/README.md) |
 | `ANTHROPIC_API_KEY` | Agent 模式與 Claude 裁判使用；沒設定時 Agent API 回 503，其他功能不受影響 |
 
 雲端模式的金鑰（`GEMINI_API_KEY`、`DEEPINFRA_API_KEY`、`QDRANT_URL`、`QDRANT_API_KEY`）從 Secrets Manager 讀取。部署步驟見 [docs/phaseD-complete-log.md](docs/phaseD-complete-log.md)；Lambda 環境變數與 IAM policy 範例在 `backend/*.example.json`（把 `<ACCOUNT_ID>` 換成自己的帳號）。

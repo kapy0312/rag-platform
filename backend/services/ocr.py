@@ -2,12 +2,12 @@
 掃描頁 OCR：PDF 裡讀不到文字層的頁面，轉成圖片後交給 OCR 辨識，拿回文字。
 
 本地端／雲端切換，跟其他服務模組共用 RAG_ENV：
-  RAG_ENV=local（預設）-> 呼叫本機 OCR 服務（PaddleOCR-VL），位址由 OCR_URL 設定
-                           例如 OCR_URL=http://localhost:3004；沒設定就不做 OCR
+  RAG_ENV=local（預設）-> 呼叫本機 OCR 服務（ocr_service/，PaddleOCR-VL），位址由 OCR_URL 設定
+                           例如 OCR_URL=http://localhost:3010；沒設定就不做 OCR
   RAG_ENV=cloud         -> 呼叫 Gemini 2.5 Flash-Lite 看圖轉文字（透過 LiteLLM）
                            Lambda 沒有 GPU 跑不動 PaddleOCR，AWS Textract 又不支援中文
 
-本機 OCR 服務的介面（PDF_ORC 專案的 /ocr_page）：
+本機 OCR 服務的介面（ocr_service/app.py 的 /ocr_page）：
   POST {OCR_URL}/ocr_page，multipart 欄位 image（PNG）
   成功回 200 {"text": "..."}；失敗回非 200 {"error": "..."}
 """
@@ -23,12 +23,12 @@ import httpx
 RAG_ENV = os.getenv("RAG_ENV", "local")
 
 # 一頁抽出來的文字少於這個字數、而且頁面上有圖片，才當成掃描頁
-# （跟 PDF_ORC 專案用同一個門檻；沒有圖片的短頁通常是空白頁或章名頁，不需要 OCR）
+# （沒有圖片的短頁通常是空白頁或章名頁，不需要 OCR）
 OCR_MIN_CHARS = 30
 
-# 本機：PDF_ORC 專案的服務位址
+# 本機：ocr_service 的位址
 LOCAL_OCR_URL = os.getenv("OCR_URL")
-LOCAL_RENDER_ZOOM = 3       # 跟 PDF_ORC 專案一樣放大 3 倍，辨識率較好
+LOCAL_RENDER_ZOOM = 3       # 放大 3 倍，掃描頁的小字辨識率較好
 LOCAL_TIMEOUT_SEC = 300     # PaddleOCR-VL 第一次要載入模型，給寬一點
 
 # 雲端：每份文件最多 OCR 幾頁（防止公開網站被大量上傳刷掉 Gemini 額度）
@@ -94,7 +94,7 @@ async def _ocr_local(pdf_path: str, page_numbers: List[int]) -> Dict[int, str]:
     if not LOCAL_OCR_URL:
         raise ValueError(
             f"有 {len(page_numbers)} 頁是掃描頁（第 {_format_pages(page_numbers)} 頁），"
-            "需要 OCR：請在 .env 設定 OCR_URL，並在服務管理中心啟動 OCR 服務"
+            "需要 OCR：請啟動 ocr_service 並在 .env 設定 OCR_URL（見 ocr_service/README.md）"
         )
 
     url = LOCAL_OCR_URL.rstrip("/") + "/ocr_page"
@@ -109,7 +109,7 @@ async def _ocr_local(pdf_path: str, page_numbers: List[int]) -> Dict[int, str]:
                 )
             except httpx.ConnectError:
                 raise ValueError(
-                    f"連不到 OCR 服務（{LOCAL_OCR_URL}），請先在服務管理中心啟動 OCR"
+                    f"連不到 OCR 服務（{LOCAL_OCR_URL}），請先啟動 ocr_service"
                 )
             except httpx.TimeoutException:
                 raise ValueError(f"OCR 服務處理第 {n} 頁逾時")
