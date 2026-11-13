@@ -4,7 +4,7 @@
 
 <!-- TODO：錄好 Demo 後放這裡，例如 ![Demo](docs/images/demo.gif) -->
 
-- **雲端 Demo**：https://dokd4w6bwden.cloudfront.net（雲端版只開放 RAG 模式）
+- **雲端 Demo**：[dokd4w6bwden.cloudfront.net](https://dokd4w6bwden.cloudfront.net)（雲端版只開放 RAG 模式）
 - **架構互動圖**：[docs/architecture.html](docs/architecture.html)（下載後用瀏覽器開啟）
 
 ![系統架構](docs/images/architecture-light.png)
@@ -37,6 +37,7 @@
 
 **檢索與生成**
 - PDF 上傳、背景處理、狀態輪詢；分類管理
+- 掃描頁 OCR：逐頁判斷，讀不到文字層的掃描頁才做 OCR（本機 PaddleOCR-VL 服務／雲端 Gemini 看圖轉文字，雲端每份上限 100 頁），混合型 PDF 也能完整收錄
 - 手刻 sliding window 切段（800 字、重疊 150），保留字元位置到原始頁碼的對應
 - 混合檢索：bge-m3 向量 + BM25（自製中文 bigram 斷詞）各撈 30 段 → RRF 合併 → bge-reranker-v2-m3 選 5 段
 - SSE 串流回答，可中途停止；出處卡片顯示檔名、頁碼、原文；回答以 Markdown 顯示
@@ -148,6 +149,7 @@ npm run dev        # http://localhost:5173
 |---|---|
 | `RAG_ENV` | `local`（預設）或 `cloud` |
 | `OLLAMA_URL` | Ollama 位址，例如 `http://localhost:11434` |
+| `OCR_URL` | 本機 OCR 服務位址（PaddleOCR-VL），例如 `http://localhost:3004`；沒設定時遇到掃描頁會報錯並列出頁碼 |
 | `ANTHROPIC_API_KEY` | Agent 模式與 Claude 裁判使用；沒設定時 Agent API 回 503，其他功能不受影響 |
 
 雲端模式的金鑰（`GEMINI_API_KEY`、`DEEPINFRA_API_KEY`、`QDRANT_URL`、`QDRANT_API_KEY`）從 Secrets Manager 讀取。部署步驟見 [docs/phaseD-complete-log.md](docs/phaseD-complete-log.md)；Lambda 環境變數與 IAM policy 範例在 `backend/*.example.json`（把 `<ACCOUNT_ID>` 換成自己的帳號）。
@@ -166,7 +168,7 @@ python run_eval.py --api agent --judge claude # Claude agent，Claude 裁判（B
 
 ## 已知限制與下一步
 
-- **圖片型（掃描）PDF**：目前沒有 OCR，整份掃描檔會上傳失敗；混合型 PDF 的掃描頁會被略過。規劃接入本機 OCR 服務
+- **OCR 品質**：雲端用通用的看圖模型，可能漏字或補字；規劃用同一份題庫比較 OCR 版與文字版的檢索品質
 - **表格被切斷**：固定流程規劃在命中時一併帶回相鄰段落
 - **評估題庫**：目前 12 題可答題 + 3 題拒答，規劃擴充到 30 題以上
 - **雲端檢索**：沒有 reranker，可改接託管的 rerank API
