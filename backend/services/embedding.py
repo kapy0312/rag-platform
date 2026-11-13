@@ -11,7 +11,8 @@ from rank_bm25 import BM25Okapi
 # ============================================================
 RAG_ENV = os.getenv("RAG_ENV", "local")
 
-OLLAMA_URL = os.getenv("OLLAMA_URL", "http://100.89.23.28:11434")
+# 預設打本機 Ollama；跨機器（例如筆電連桌機）請在 backend/.env 設定 OLLAMA_URL
+OLLAMA_URL = os.getenv("OLLAMA_URL", "http://localhost:11434")
 OLLAMA_EMBED_MODEL = "bge-m3"
 
 DEEPINFRA_EMBED_URL = "https://api.deepinfra.com/v1/openai/embeddings"

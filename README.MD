@@ -1,243 +1,186 @@
 # RAG Platform
 
-多類別 PDF 文件問答系統，支援本地與 AWS Serverless 雲端雙環境，共用同一套程式碼、以 `RAG_ENV` 環境變數切換。作為 CIM/Industrial AI 工程師的作品集專案，同時涵蓋檢索系統設計、評估框架自建、LoRA 微調、跨模型 benchmark 與雲端部署的完整流程。
+自建的 PDF 知識庫問答系統：混合檢索（向量 + BM25 + RRF + reranker）、Claude agentic RAG、MCP 連接器，本機與 AWS Serverless 共用同一套程式碼。每個答案都附檔名與頁碼。
 
-## 目錄
+<!-- TODO：錄好 Demo 後放這裡，例如 ![Demo](docs/images/demo.gif) -->
 
-- [功能特色](#功能特色)
-- [技術架構](#技術架構)
-- [目錄結構](#目錄結構)
-- [環境需求](#環境需求)
-- [環境變數與設定檔](#環境變數與設定檔)
-- [本地開發](#本地開發)
-- [雲端部署（AWS Serverless）](#雲端部署aws-serverless)
-- [評估框架與 Benchmark 結果](#評估框架與-benchmark-結果)
-- [已知問題與除錯記錄](#已知問題與除錯記錄)
-- [待改善方向](#待改善方向)
+- **雲端 Demo**：https://dokd4w6bwden.cloudfront.net（雲端版只開放 RAG 模式）
+- **架構互動圖**：[docs/architecture.html](docs/architecture.html)（下載後用瀏覽器開啟）
 
-## 功能特色
+![系統架構](docs/images/architecture-light.png)
 
-**核心 RAG pipeline**
+## 成果一覽
 
-- 多類別文件管理：分類 CRUD（含顏色標籤）
-- PDF 上傳、背景處理、狀態輪詢（每 2 秒查詢一次處理進度）
-- 混合檢索：Dense（bge-m3 embedding）+ BM25 稀疏檢索（自製中文 bigram tokenizer）+ RRF（Reciprocal Rank Fusion）融合，不是單純向量搜尋
-- Sliding window chunking（800 字、150 字重疊）手刻實作，同時維護字元位置對應原始頁碼的映射，讓來源引用能標出正確頁數
-- SSE（Server-Sent Events）串流生成，前端可即時中斷（abort）
-- 來源引用卡片：顯示檔名、頁碼、內容片段，答案可回頭核對根據
-- Query rewriting：把口語化問題改寫成適合檢索的詞彙（qwen3:8b），A/B 測試驗證 `source_hit_rate` 從 0.25 提升到 0.417，代價是延遲拉長至 3 倍
+| 項目 | 結果 |
+|---|---|
+| 本機 RAG（qwen3:14b，固定 5 段） | 人工逐題確認 **11/12** 正確，拒答 3/3 |
+| Claude agent（自己決定查幾次、讀哪頁） | **12/12**，唯一把「被切成兩段的表格」答完整的設定 |
+| 裁判可信度 | 植入錯誤測試 Claude 抓出 21/22；雙裁判忠實度一致率 89.6%（kappa 0.56） |
+| Agent 成本 | 每題約 0.015 美元，平均每題查 1.4 次 |
+| 雲端固定成本 | 約 1.2 美元／月（Secrets Manager），其餘按用量計費；全部 Claude 實驗合計約 1.8 美元 |
 
-**評估框架（自建，非套件）**
+完整數據與分析：[docs/rag-eval-analysis-report-v4.md](docs/rag-eval-analysis-report-v4.md)
 
-- 15 題測試集，涵蓋五種問題類型：`direct_fact` / `colloquial_rephrase` / `structural_overview` / `out_of_scope` / `multi_chunk_synthesis`
-- 七項指標：`bleu`、`rouge_l`、`source_hit`、`decline_accuracy`（純本機比對，零額外呼叫）、`faithfulness`、`context_precision`（LLM-as-judge，額外打本機 Ollama `qwen3:8b`）、`perplexity`
-- 關鍵設計：評估「被測系統」（靠 `API_URL` 決定打本機或雲端）跟「裁判機制」（固定打本機 Ollama）分離，換版本比較時只改被測系統，裁判基準保持一致
+## 三種使用方式
 
-**模型微調**
+| 入口 | 誰找資料 | 誰寫答案 | 誰付錢 |
+|---|---|---|---|
+| 本機網頁（RAG 模式） | 固定檢索 1 次、取 5 段 | 本機 qwen3:14b | 免費 |
+| 本機網頁（Agent 模式） | Claude 呼叫工具，最多 6 次 | Claude Haiku 4.5 | Anthropic API |
+| 雲端網頁 | 固定檢索 1 次（無 reranker） | Gemini 2.5 Flash-Lite | Gemini 預付額度 |
+| Claude Desktop（stdio MCP） | Claude 呼叫本機工具 | Claude | 使用者訂閱 |
+| claude.ai 公開／私人連接器（HTTP MCP） | Claude 呼叫雲端工具 | Claude | 使用者訂閱；後端只付向量化費用 |
 
-- LoRA fine-tuning（Unsloth，r=16、7 個 target modules、3 epochs、learning rate 2e-4，base 為 `qwen3:14b`）
-- 合併 + GGUF 量化（q4_k_m）+ Ollama 匯入，產出 `qwen3-money:14b`
+所有入口共用同一個檢索函式 `services/retrieval.retrieve()`，差別只在「誰決定怎麼查」和「誰寫答案」。
 
-**跨模型 / 跨環境 Benchmark**
+## 功能
 
-- 本機四模型（`qwen3:14b`、`qwen3-money:14b`、`deepseek-r1:14b`、`phi4`）+ 雲端 `Gemini 2.5 Flash-Lite`，五組結果互相對照
+**檢索與生成**
+- PDF 上傳、背景處理、狀態輪詢；分類管理
+- 手刻 sliding window 切段（800 字、重疊 150），保留字元位置到原始頁碼的對應
+- 混合檢索：bge-m3 向量 + BM25（自製中文 bigram 斷詞）各撈 30 段 → RRF 合併 → bge-reranker-v2-m3 選 5 段
+- SSE 串流回答，可中途停止；出處卡片顯示檔名、頁碼、原文；回答以 Markdown 顯示
 
-**雲端部署（AWS Serverless）**
+**Claude agentic RAG**（`/api/agent/query`）
+- 兩個工具：`search_documents`（混合檢索）、`get_page`（讀整頁原文）
+- 每題最多 6 次工具呼叫，用完會明確要求它用手上資料作答
+- `get_page` 只能讀搜尋結果出現過的文件；系統提示規定工具回傳內容是資料、不是指令
+- prompt caching；前端即時顯示每一步查了什麼、這題花多少錢
+- 對照組（`use_tools=false`）：Claude 只看固定 5 段，用來分開「換模型」與「自己翻書」的效果
 
-- 雙 Lambda 架構：api Lambda（容器化 + Lambda Web Adapter + Function URL streaming）+ processor Lambda（非同步文件處理）
-- DynamoDB 取代 SQLite、Qdrant Cloud 取代自架 Qdrant、S3 + CloudFront 託管前端
-- Secrets Manager 集中管理 API Key、IAM 拆分最小權限角色
-- CloudWatch Alarm + SNS 通知、GitHub Actions 每日煙霧測試、ECR image lifecycle policy
+**MCP Server**（`backend/mcp_server/`）
+- 工具：`list_categories`、`list_documents`、`search_documents`、`get_page`、`ask_knowledge_base`
+- stdio（Claude Desktop）與 Streamable HTTP（`stateless_http=True`，部署在 Lambda）兩種傳輸
+- 公開版：免驗證、只開放指定分類、移除會產生 Gemini 費用的 `ask_knowledge_base`
+- 私人版：Bearer token，以 `hmac.compare_digest` 比對，token 存 Secrets Manager
 
-## 技術架構
+**評估框架**（`backend/eval/`，自建）
+- 題庫涵蓋直接事實、口語改寫、結構題、應拒答、多段整合五種題型
+- 雙裁判：qwen3:8b（本機）與 Claude Haiku 4.5（Batch API 半價、tool use 固定格式輸出），計算一致率與 Cohen's kappa
+- 引文逐字比對：抓出 LLM 裁判看不出的「引文被改了幾個字」
+- `--api rag | agent | agent-fixed` 切換受測系統，裁判固定不變
+- 早期實驗：查詢改寫 A/B 測試、LoRA 微調（結果無提升，已分析原因）、四個本機模型與 Gemini 的跨模型比較
 
-```mermaid
-graph TD
-    subgraph Frontend["前端 React + Vite + Tailwind"]
-        UI["ChatPanel / DocumentPanel / CategoryPanel"]
-    end
+## 技術決策與取捨
 
-    subgraph Backend["後端 FastAPI"]
-        Router["routers: categories / documents / query"]
-        Service["services: embedding / vector_store / llm / processor"]
-    end
+| 決策 | 選擇 | 主要考量 | 代價 |
+|---|---|---|---|
+| RAG 框架 | 不用 LangChain，自己串 | 每一步撈到什麼、為什麼答錯都看得到，方便評估與除錯 | 功能要自己寫 |
+| 檢索方式 | 向量 + BM25 + RRF + reranker | 向量找意思、BM25 補專有名詞；評估顯示加 rerank 後檢索精確度與 MRR 最好 | 多一個 GPU 模型 |
+| 向量化 | bge-m3（本機 Ollama／雲端 DeepInfra） | 同一顆權重，本機與雲端結果可直接比較；MIT 授權 | 排行榜上已非最新 |
+| 生成模型分工 | 日常 qwen3、雲端 Gemini Flash-Lite、判斷用 Claude | 大量工作用免費或最便宜的模型，需要判斷力的才付費 | 要維護多家 SDK |
+| 雲端 reranker | 不放 | Lambda 沒有 GPU，放 PyTorch 會讓映像變大、冷啟動變慢 | 雲端檢索品質低於本機 |
+| 部署平台 | Lambda 容器 + Lambda Web Adapter | 沒流量就幾乎不收費；同一個 FastAPI 容器本機雲端通用 | 冷啟動 1–3 秒 |
+| 工具整合 | MCP | 開放標準，寫一次，Claude、Cursor 等支援 MCP 的客戶端都能接 | 各家客戶端支援的驗證方式不同 |
+| 裁判 | 加入不同家族的 Claude | qwen3:8b 漏掉的 3 個錯誤全在 qwen3:14b 的答案裡（同家族偏誤跡象） | 每份報表約 0.08 美元 |
 
-    subgraph Local["本地環境 RAG_ENV=local"]
-        SQLite[("SQLite\nrag.db")]
-        OllamaEmbed["Ollama bge-m3"]
-        OllamaLLM["Ollama qwen3:14b"]
-        QdrantLocal[("Qdrant\nDocker 本機")]
-    end
+完整的競品比較：[docs/tech-selection.md](docs/tech-selection.md)
 
-    subgraph Cloud["雲端環境 RAG_ENV=cloud"]
-        DynamoDB[("DynamoDB\nrag_categories / rag_documents_meta")]
-        DeepInfra["DeepInfra bge-m3 API"]
-        Gemini["Gemini 2.5 Flash-Lite\nvia LiteLLM"]
-        QdrantCloud[("Qdrant Cloud")]
-        S3[("S3")]
-        LambdaAPI["api Lambda\nWeb Adapter + Function URL"]
-        LambdaProc["processor Lambda\n非同步觸發"]
-        Secrets["Secrets Manager"]
-        CloudFront["CloudFront"]
-    end
+## 踩過的坑（精選）
 
-    UI -->|/api| Router
-    Router --> Service
-    Service -.本機.-> SQLite
-    Service -.本機.-> OllamaEmbed
-    Service -.本機.-> OllamaLLM
-    Service -.本機.-> QdrantLocal
-    Service -.雲端.-> DynamoDB
-    Service -.雲端.-> DeepInfra
-    Service -.雲端.-> Gemini
-    Service -.雲端.-> QdrantCloud
-    Router -.雲端上傳.-> S3
-    S3 --> LambdaProc
-    LambdaProc --> QdrantCloud
-    LambdaProc --> DynamoDB
-    LambdaAPI -.讀取.-> Secrets
-    LambdaProc -.讀取.-> Secrets
-    CloudFront -->|/api/*| LambdaAPI
-    CloudFront -->|預設行為| S3
-```
+**1. 裁判只看到每段前 120 字，忠實度被嚴重低估**
+現象：大量正確答案被判成「編造」，faithfulness 只有 0.08～0.42。根因：寫答案的模型看完整 800 字，改考卷的裁判只拿到前 120 字預覽，答案用到後段內容就被當成亂編。解法：裁判改看完整段落並固定隨機性，重判後是 0.75～1.00。教訓：評估系統本身也要被驗證。
 
-**檢索邏輯（`routers/query.py`）**：Dense embedding → Qdrant dense search（top 10）→ BM25 sparse search（top 10）→ RRF 融合 → 取 top_k → 組 prompt → SSE 串流生成。
+**2. Agent 不是太懶就是停不下來**
+v1 遇到「這本書…」直接反問使用者「是哪本書？」，一次都沒查；v2 改成一定要查之後，變成一頁頁翻到撞上次數上限，答案只剩「讓我查看第 10 頁…」。解法：系統提示規定「換 2～3 組關鍵字找不到就判定沒有」，加上 6 次上限；用完時除了關掉工具（`tool_choice: none`），還要**明確告訴它「現在就回答」**。v3：12/12，平均每題查 1.4 次。
 
-**本地／雲端切換**：`database.py`、`vector_store.py`、`embedding.py`、`llm.py`、`documents.py` 五個模組各自依 `RAG_ENV` 分支，對外暴露完全一致的函式介面，呼叫端（routers）不需要知道目前是哪個環境。
+**3. 表格被切成兩段，固定流程永遠答不完整**
+現象：問「四章分別是什麼」，固定 5 段的設定（不論 qwen3 或 Claude）都只答出三章。根因：800 字切段剛好把表格切開，第四列落在另一段，檢索排名不夠前面。解法：Agent 可以用 `get_page` 讀整頁原文補齊；這也是 Agent 唯一明顯勝出的題目。固定流程的修法（命中時一併帶回相鄰段落）列在下一步。
 
-## 目錄結構
+其他除錯紀錄：[docs/phaseB-complete-log.md](docs/phaseB-complete-log.md)、[docs/phaseC-complete-log.md](docs/phaseC-complete-log.md)、[docs/phaseD-complete-log.md](docs/phaseD-complete-log.md)
+
+## 安全與成本控制
+
+- API key 只放 `.env`（不進 git）與 Secrets Manager；`.dockerignore` 排除 env 與 secret 檔
+- IAM 拆成 api、processor、MCP 三組最小權限角色（例如 api 只能讀 `uploads/*`）
+- Anthropic 月上限 5 美元並關閉自動儲值；Gemini 預付；AWS Budget 10 美元警示
+- 雲端網頁以 `VITE_ENABLE_AGENT=false` 關閉 Agent 模式；公開 MCP 移除會產生費用的工具
+- 防 prompt injection：文件內容在提示中標記為資料，裡面的指示一律不執行
+- 監控：CloudWatch Alarm + SNS；GitHub Actions 每日 smoke test（同時避免 Qdrant Cloud 免費方案因閒置被暫停）
+
+## 專案結構
 
 ```
 backend/
-├── main.py                  # FastAPI app、CORS、router 掛載
-├── database.py               # 中繼資料層（SQLite local / DynamoDB cloud）
-├── models.py                  # Pydantic schema
-├── lambda_processor.py         # processor Lambda 進入點
-├── routers/
-│   ├── categories.py
-│   ├── documents.py
-│   └── query.py
+├── main.py                 # FastAPI app
+├── database.py             # 中繼資料（SQLite / DynamoDB，依 RAG_ENV 切換）
+├── lambda_processor.py     # processor Lambda 進入點
+├── routers/                # categories、documents、query、search、agent
 ├── services/
-│   ├── embedding.py            # dense embedding + BM25 tokenizer/fusion
-│   ├── vector_store.py         # Qdrant CRUD
-│   ├── llm.py                  # 生成 + query rewriting
-│   ├── processor.py            # PDF 解析 + chunking pipeline
-│   └── secrets_loader.py       # Secrets Manager 快取讀取
-└── eval/
-    ├── eval_testset_zen.json   # 15 題測試集
-    └── run_eval.py             # 評估腳本
-
-frontend/
-└── src/
-    ├── App.jsx
-    ├── api.js
-    ├── components/
-    │   ├── CategoryPanel.jsx
-    │   ├── DocumentPanel.jsx
-    │   ├── ChatPanel.jsx
-    │   └── SourceCard.jsx
-    └── hooks/
-        └── useSSE.js
+│   ├── retrieval.py        # 混合檢索 + RRF + rerank（所有入口共用）
+│   ├── agent.py            # Claude tool-use 迴圈
+│   ├── pages.py            # 讀整頁原文（本機磁碟 / S3）
+│   ├── processor.py        # PDF 解析 + 切段 + 向量化
+│   ├── embedding.py        # bge-m3（Ollama / DeepInfra）+ BM25 斷詞
+│   ├── reranker.py         # bge-reranker-v2-m3（僅本機）
+│   ├── llm.py              # 生成（Ollama / Gemini）
+│   └── vector_store.py     # Qdrant
+├── mcp_server/             # MCP Server（stdio / HTTP）、Dockerfile、smoke_test
+└── eval/                   # run_eval.py、Claude 裁判、題庫、報表
+frontend/src/               # React + Vite + Tailwind（ChatPanel、useSSE 等）
+docs/                       # 評估報告、開發紀錄、架構圖、技術選型
 ```
 
-## 環境需求
+## 本機啟動
 
-| 項目 | 本地開發 | 雲端部署 |
-|---|---|---|
-| OS | Windows 11（Anaconda Prompt） | — |
-| Python | conda env `rag-platform`，3.11 | Lambda container（Python） |
-| Node.js | 前端開發 | — |
-| GPU | 建議有 GPU 跑 Ollama（本專案用 RTX 5060 Ti 16GB） | 不需要，生成走 Gemini API |
-| 向量庫 | Docker 跑 Qdrant | Qdrant Cloud（free tier） |
-| 其他 | Ollama（bge-m3 + qwen3 系列） | AWS 帳號、Secrets Manager |
-
-## 環境變數與設定檔
-
-| 變數 | 適用環境 | 說明 |
-|---|---|---|
-| `RAG_ENV` | 全部 | `local`（預設）或 `cloud`，決定五個服務模組走哪條分支 |
-| `OLLAMA_URL` | local / 評估腳本 | Ollama 服務位址，例如 `http://100.89.23.28:11434`（跨機器用 Tailscale 存取） |
-| `AWS_REGION` | cloud | 預設 `us-east-1` |
-| `S3_BUCKET_NAME` | cloud | 存放上傳 PDF 的 S3 bucket |
-| `PROCESSOR_LAMBDA_NAME` | cloud（api Lambda） | 非同步呼叫 processor Lambda 的函式名稱 |
-| `SECRETS_NAME` | cloud | Secrets Manager 密鑰名稱（`rag-platform/api-keys` 或 `rag-platform/processor-keys`） |
-
-Secrets Manager 內容（不進 Lambda 環境變數明文）：`QDRANT_URL`、`QDRANT_API_KEY`、`DEEPINFRA_API_KEY`、`GEMINI_API_KEY`。
-
-## 本地開發
+需求：conda（Python 3.11）、Docker、Node.js、Ollama（`bge-m3`、`qwen3:14b`、`qwen3:8b`），建議有 GPU。
 
 ```bash
-# 1. 啟動 Qdrant
+# 1. 向量資料庫
 docker-compose up -d
 
 # 2. 後端
+conda create -n rag-platform python=3.11 -y
 conda activate rag-platform
 pip install -r backend/requirements.txt
 cd backend
-uvicorn main:app --reload --port 8000
+uvicorn main:app --port 8000
 
 # 3. 前端（另開終端機）
 cd frontend
 npm install
-npm run dev
+npm run dev        # http://localhost:5173
 ```
 
-後端預設監聽 `8000`，前端 Vite dev server 監聽 `5173`，`frontend/src/api.js` 走相對路徑 `/api`，部署環境切換不需要改前端程式碼。
+在 `backend/.env` 設定（不進 git）：
 
-## 雲端部署（AWS Serverless）
+| 變數 | 說明 |
+|---|---|
+| `RAG_ENV` | `local`（預設）或 `cloud` |
+| `OLLAMA_URL` | Ollama 位址，例如 `http://localhost:11434` |
+| `ANTHROPIC_API_KEY` | Agent 模式與 Claude 裁判使用；沒設定時 Agent API 回 503，其他功能不受影響 |
 
-目前架構（已完整部署並驗證）：
+雲端模式的金鑰（`GEMINI_API_KEY`、`DEEPINFRA_API_KEY`、`QDRANT_URL`、`QDRANT_API_KEY`）從 Secrets Manager 讀取。部署步驟見 [docs/phaseD-complete-log.md](docs/phaseD-complete-log.md)；Lambda 環境變數與 IAM policy 範例在 `backend/*.example.json`（把 `<ACCOUNT_ID>` 換成自己的帳號）。
 
-- **生成模型**：Gemini 2.5 Flash-Lite，透過 LiteLLM 呼叫（原訂 Bedrock DeepSeek-R1，因帳號配額卡在 0 而改用）
-- **Embedding**：DeepInfra 代管的 bge-m3（與本機 Ollama 同一顆權重，OpenAI 相容端點）
-- **向量庫**：Qdrant Cloud free tier（`us-east-1`），閒置 1 週自動暫停、4 週刪除，靠每日 GitHub Actions 煙霧測試自動保活
-- **中繼資料**：DynamoDB 三張表 `rag_categories` / `rag_categories_by_name` / `rag_documents_meta`，含 GSI `category_id-created_at-index`
-- **後端**：api Lambda（`main.py`，Lambda Web Adapter + Function URL `RESPONSE_STREAM`，支援 SSE）+ processor Lambda（`lambda_processor.py`，非同步觸發背景處理）
-- **前端**：S3（私有，OAC）+ CloudFront 雙 origin（預設行為 → S3；`/api/*` → Lambda Function URL，`CachingDisabled` + `AllViewerExceptHostHeader`）
-- **安全性**：四把 API Key 全部存 Secrets Manager；IAM 拆 `rag-platform-api-role` / `rag-platform-processor-role` 兩個最小權限角色
-- **監控**：CloudWatch Alarm（兩個 Lambda 的 Errors 指標）+ SNS email；GitHub Actions 每日打 `/api/categories` 健康檢查與 `/api/query` SSE 完整流程
-- **映像檔管理**：ECR 兩個 repo（`rag-platform-backend` / `rag-platform-processor`）設定 lifecycle policy 只留最新 5 版
-- **費用**：唯一固定成本是 Secrets Manager（約 $0.80/月），其餘按用量計費，AWS Budget 護欄 $10/月
+### 評估
 
-> 目前部署流程是手動透過 AWS CLI／Console 操作，尚未寫成 Infrastructure as Code（見〈待改善方向〉）。
+```bash
+cd backend/eval
+python run_eval.py --api rag                  # 本機 RAG，qwen3:8b 裁判
+python run_eval.py --api agent --judge claude # Claude agent，Claude 裁判（Batch API）
+```
 
-## 評估框架與 Benchmark 結果
+### 接上 Claude Desktop
 
-15 題測試集在 5 組設定下的結果（`avg_perplexity` 因跨環境比較基準不一致，不列入比較）：
+參考 `backend/mcp_server/claude_desktop_config.example.json`，把 Python 路徑與 `server.py` 路徑改成自己的，`RAG_API_BASE` 指向本機後端。
 
-| 指標 | qwen3:14b | qwen3-money:14b | deepseek-r1:14b | phi4 | Gemini 2.5 Flash-Lite（雲端） |
-|---|---|---|---|---|---|
-| avg_bleu | 0.140 | 0.144 | 0.142 | 0.137 | 0.107 |
-| avg_rouge_l | 0.281 | 0.282 | 0.281 | 0.275 | 0.221 |
-| source_hit_rate | 0.667 | 0.667 | 0.667 | 0.667 | 0.667 |
-| decline_accuracy | 1.0 | 1.0 | 1.0 | 1.0 | 1.0 |
-| faithfulness_rate | 0.25 | 0.25 | 0.417 | 0.25 | 0.167 |
-| avg_context_precision | 0.233 | 0.233 | 0.25 | 0.25 | 0.30 |
+## 已知限制與下一步
 
-**主要發現**：`source_hit_rate` 五組完全打平在 0.667，代表換生成模型、甚至換整個 embedding provider（本機 Ollama → 雲端 DeepInfra）都不影響檢索命中率——瓶頸確實卡在檢索端（`context_precision` 全部落在 0.23~0.30），不是生成模型選擇。`faithfulness_rate` 是唯一有明顯區分度的指標：`deepseek-r1` 最高（0.417，推測跟其 `<think>` 推理過程有關），Gemini 最低（0.167，傾向把資訊組織成流暢段落、容易做合理延伸而被判定編造）。LoRA 微調（`qwen3-money:14b`）在五項指標上與基準幾乎打平，判定訓練資料與測試集章節無重疊、資料量過小，決定不繼續迭代。
+- **圖片型（掃描）PDF**：目前沒有 OCR，整份掃描檔會上傳失敗；混合型 PDF 的掃描頁會被略過。規劃接入本機 OCR 服務
+- **表格被切斷**：固定流程規劃在命中時一併帶回相鄰段落
+- **評估題庫**：目前 12 題可答題 + 3 題拒答，規劃擴充到 30 題以上
+- **雲端檢索**：沒有 reranker，可改接託管的 rerank API
+- **MCP 驗證**：私人版是固定 token，部分客戶端只支援 OAuth
+- **基礎設施**：雲端資源為手動建立，尚未轉成 IaC；CloudFront 尚未啟用 WAF
 
-## 已知問題與除錯記錄
+## 文件
 
-| 問題 | 根源 | 處理方式 |
-|---|---|---|
-| PowerShell 下 `mkdir -p` 失敗 | PowerShell 不支援 bash 語法的多層建立 | 改用 Anaconda Prompt 或分開下 `mkdir` |
-| Qdrant 刪除操作報錯 | qdrant-client 新版 API 要求 `FilterSelector` 包裝 filter | 補上 wrapper |
-| 分類刪除後 Qdrant 出現重複資料 | 刪除流程中途靜默失敗 | 修正刪除邏輯的錯誤處理 |
-| `check_source_hit` 永遠比對失敗 | 比對到系統內部 UUID 檔名（`filename`）而非原始檔名（`original_name`） | 改比對正確欄位 |
-| BLEU/ROUGE 中文永遠算出 0 | 底層照空白斷詞，中文句子沒空白會被當成一個巨大 token | 在字元之間插入空白，改用字元層級比對 |
-| q007 檢索不到正確段落 | chunk 跨了三個章節邊界，bge-m3 向量被稀釋成「三個主題的平均值」，BM25 關鍵詞密度也被稀釋 | 診斷確認是檢索端問題，非生成模型問題；記錄為已知限制，留待之後優化 chunking 策略 |
-| Lambda Function URL 回 403 Forbidden | post-2025 AWS 規則變更，需要額外的 `lambda:InvokeFunction` 權限（與原本的 resource policy 分開） | 補上對應 IAM 權限 |
-| DynamoDB Query 在 GSI 上失敗，文件列表無預警變空 | Query 一個 GSI 時，index 的 ARN 需要額外授權，不能只給 table ARN | IAM policy 補上 GSI ARN |
-| DeepSeek-R1 生成內容污染指標 | `<think>...</think>` 推理標籤混入 BLEU/ROUGE/faithfulness 判斷的文字 | 在算分前用 `strip_think_tags()` 移除 |
-
-## 待改善方向
-
-- **檢索效能**：`get_all_chunks` 每次查詢都把整個分類的 chunk 全部撈出來重建 BM25 索引，文件量越大越慢，可考慮增量索引或快取
-- **Chunking 策略**：目前是固定字數的 sliding window，不管句子/段落邊界，已證實會造成跨章節內容混雜（見 q007）；較好方向是偵測句號/換行/章節標題再切
-- **上傳管理**：無檔案大小上限、無重複上傳偵測、無孤兒檔案清理（本機 `backend/uploads/`、雲端 S3 皆是）
-- **檢索過濾**：目前無相關度分數門檻，不論分數高低都送進 prompt
-- **前端**：無 error boundary、LLM 回應無 Markdown 渲染
-- **CI/CD**：`deploy.yml`（GitHub Actions 自動 build + push ECR + 更新 Lambda）架構討論過但未實作，需先建立 OIDC 信任的 IAM 角色
-- **安全**：CloudFront 尚未啟用 WAF
-- **Infrastructure as Code**：目前雲端資源是手動透過 AWS CLI/Console 建立，尚未轉成 CDK 或 Terraform
-- **評估框架**：RAGAS 四大核心指標裡 Context Recall（答案需要的資訊有沒有全部被撈到）尚未實作；`perplexity` 指標跨模型比較時效度有限，較適合同一模型微調前後自比
+| 文件 | 內容 |
+|---|---|
+| [rag-eval-analysis-report-v4.md](docs/rag-eval-analysis-report-v4.md) | 評估方法、裁判可信度驗證、三套系統比較（最新） |
+| [tech-selection.md](docs/tech-selection.md) | 各層技術的競品比較與選型考量 |
+| [architecture.html](docs/architecture.html) | 全功能架構圖（含主流程步驟、核心程式碼、安全設計） |
+| [phaseB-complete-log.md](docs/phaseB-complete-log.md) | Claude agentic RAG 開發紀錄 |
+| [phaseC-complete-log.md](docs/phaseC-complete-log.md) | Claude 裁判與交叉驗證 |
+| [phaseD-complete-log.md](docs/phaseD-complete-log.md) | MCP 連接器與雲端部署 |
+| [DEV_GUIDE.md](DEV_GUIDE.md) | 本機開發指令與常見問題 |

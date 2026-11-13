@@ -10,7 +10,7 @@
 |---|---|
 | Conda 環境 | `rag-platform`（Python 3.11）。不是 `base`，也不是 `siemens-ai` |
 | Qdrant | Docker 容器，port 6333，collection `rag_documents` |
-| Ollama | 預設 `http://100.89.23.28:11434`（可用環境變數 `OLLAMA_URL` 覆蓋），需要 `bge-m3`、`qwen3:14b`、`qwen3:8b` |
+| Ollama | 預設 `http://localhost:11434`；筆電連桌機時在 `backend/.env` 設定 `OLLAMA_URL=http://<桌機 Tailscale IP>:11434`，需要 `bge-m3`、`qwen3:14b`、`qwen3:8b` |
 | Node.js | 前端用，不需要 conda |
 | 原始 PDF | `backend/uploads/`（不進 git，換電腦要手動複製） |
 | 機密設定 | `backend/.env`（不進 git） |

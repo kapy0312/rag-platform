@@ -5,36 +5,36 @@
       "Sid": "Logs",
       "Effect": "Allow",
       "Action": ["logs:CreateLogGroup", "logs:CreateLogStream", "logs:PutLogEvents"],
-      "Resource": "arn:aws:logs:us-east-1:158343035643:log-group:/aws/lambda/rag-platform-api:*"
+      "Resource": "arn:aws:logs:us-east-1:<ACCOUNT_ID>:log-group:/aws/lambda/rag-platform-api:*"
     },
     {
       "Sid": "DynamoDB",
       "Effect": "Allow",
       "Action": ["dynamodb:GetItem", "dynamodb:PutItem", "dynamodb:UpdateItem", "dynamodb:DeleteItem", "dynamodb:Query", "dynamodb:Scan", "dynamodb:BatchWriteItem"],
       "Resource": [
-        "arn:aws:dynamodb:us-east-1:158343035643:table/rag_categories",
-        "arn:aws:dynamodb:us-east-1:158343035643:table/rag_categories_by_name",
-        "arn:aws:dynamodb:us-east-1:158343035643:table/rag_documents_meta",
-        "arn:aws:dynamodb:us-east-1:158343035643:table/rag_documents_meta/index/category_id-created_at-index"
+        "arn:aws:dynamodb:us-east-1:<ACCOUNT_ID>:table/rag_categories",
+        "arn:aws:dynamodb:us-east-1:<ACCOUNT_ID>:table/rag_categories_by_name",
+        "arn:aws:dynamodb:us-east-1:<ACCOUNT_ID>:table/rag_documents_meta",
+        "arn:aws:dynamodb:us-east-1:<ACCOUNT_ID>:table/rag_documents_meta/index/category_id-created_at-index"
       ]
     },
     {
       "Sid": "S3Upload",
       "Effect": "Allow",
       "Action": ["s3:PutObject", "s3:DeleteObject"],
-      "Resource": "arn:aws:s3:::rag-platform-docs-158343035643/uploads/*"
+      "Resource": "arn:aws:s3:::rag-platform-docs-<ACCOUNT_ID>/uploads/*"
     },
     {
       "Sid": "InvokeProcessor",
       "Effect": "Allow",
       "Action": "lambda:InvokeFunction",
-      "Resource": "arn:aws:lambda:us-east-1:158343035643:function:rag-platform-processor"
+      "Resource": "arn:aws:lambda:us-east-1:<ACCOUNT_ID>:function:rag-platform-processor"
     },
     {
       "Sid": "ReadSecret",
       "Effect": "Allow",
       "Action": "secretsmanager:GetSecretValue",
-      "Resource": "arn:aws:secretsmanager:us-east-1:158343035643:secret:rag-platform/api-keys-5Cgbog"
+      "Resource": "arn:aws:secretsmanager:us-east-1:<ACCOUNT_ID>:secret:rag-platform/api-keys-*"
     }
   ]
 }

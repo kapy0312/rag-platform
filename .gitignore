@@ -22,3 +22,9 @@ orchestrate_log.txt
 # repomix 打包檔（給 AI 分析用，不進版控）
 *repomix*.xml
 phaseC-summaries.xml
+
+# 部署用的實際設定（含 AWS 帳號 ID），只留範例檔進版控
+backend/api-env.json
+backend/processor-env.json
+backend/api-role-policy.json
+backend/processor-role-policy.json

@@ -11,7 +11,8 @@ import httpx
 # ============================================================
 RAG_ENV = os.getenv("RAG_ENV", "local")
 
-OLLAMA_URL = os.getenv("OLLAMA_URL", "http://100.89.23.28:11434")
+# 預設打本機 Ollama；跨機器（例如筆電連桌機）請在 backend/.env 設定 OLLAMA_URL
+OLLAMA_URL = os.getenv("OLLAMA_URL", "http://localhost:11434")
 OLLAMA_LLM_MODEL = os.getenv("OLLAMA_LLM_MODEL", "qwen3:14b")
 # OLLAMA_LLM_MODEL = "deepseek-r1:14b"
 OLLAMA_REWRITE_MODEL = "qwen3:8b"

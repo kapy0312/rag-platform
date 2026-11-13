@@ -84,7 +84,10 @@ API_BASES = {
 API_PATHS = {"rag": "/api/query", "agent": "/api/agent/query",
              "agent-fixed": "/api/agent/query"}
 
-OLLAMA_URL = os.getenv("OLLAMA_URL", "http://100.89.23.28:11434")
+# 跟 claude_judge.py 一樣讀 backend/.env，跨機器時在 .env 設定 OLLAMA_URL 即可
+from dotenv import load_dotenv
+load_dotenv(Path(__file__).resolve().parent.parent / ".env")
+OLLAMA_URL = os.getenv("OLLAMA_URL", "http://localhost:11434")
 
 # 這是專門用來當「裁判」的小模型，判斷 Faithfulness / Context Precision 這種是非題，
 # 不用動用主力的 14b 模型，跟 rewrite_query 用同一個等級，省時間也省顯存

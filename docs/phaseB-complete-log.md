@@ -242,7 +242,7 @@ q011 查 2 次就回答「資料中沒有這項資訊」，花費從 0.043 降�
 
 **修掉的舊 bug**：`useSSE.js` 的 `eventType` 放在迴圈裡，每收到一塊串流資料就被清空。如果 `event: sources` 跟 `data: …` 剛好被切在兩塊，前端不知道那段資料是什麼，參考來源整個消失。原本 sources 很短很少遇到，agent 的 sources 是好幾段完整原文，很容易被切開。
 
-**筆電連不上**：Vite 預設只接受本機連線。`vite.config.js` 加 `host: true` 後，筆電透過 Tailscale 連 `http://100.89.23.28:5173` 就能用。後端維持只聽本機，由 Vite 的 proxy 轉發，比較安全。
+**筆電連不上**：Vite 預設只接受本機連線。`vite.config.js` 加 `host: true` 後，筆電透過 Tailscale 連 桌機的 Tailscale 位址（port 5173） 就能用。後端維持只聽本機，由 Vite 的 proxy 轉發，比較安全。
 
 ---
 
