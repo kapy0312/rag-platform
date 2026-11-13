@@ -19,9 +19,11 @@ API：
 
 啟動：python app.py（預設 port 3010，可用環境變數 OCR_SERVICE_PORT 改）
 """
+import logging
 import os
 import tempfile
 import threading
+from concurrent.futures import ThreadPoolExecutor
 import time
 import traceback
 import uuid
@@ -36,21 +38,32 @@ IDLE_UNLOAD_MINUTES = int(os.getenv("OCR_IDLE_UNLOAD_MINUTES", "10"))  # 閒置�
 SKIP_LABELS = ("header", "footer", "number")
 
 app = Flask(__name__)
+# 不印每個請求的存取紀錄（paddlex 會讓它重複印兩次），辨識結果另外自己印
+logging.getLogger("werkzeug").setLevel(logging.ERROR)
 
 
 class LazyModel:
-    """延遲載入 + 閒置卸載。推論在鎖內執行，避免卸載與推論同時發生，也確保一次只跑一張圖"""
+    """
+    延遲載入 + 閒置卸載。
+
+    重點：載入、辨識、卸載全部固定在「同一條專用執行緒」上執行。
+    Paddle 的動態圖模式是每條執行緒各自一份的設定，Flask 每個請求都用不同的執行緒，
+    如果在請求的執行緒裡直接辨識，第二個請求會落在沒有開啟動態圖的執行緒上，
+    PaddleOCR-VL 就會報「int(Tensor) is not supported in static graph mode」。
+    PDF_ORC 專案沒遇到，是因為它的批次任務一直在同一條 worker 執行緒上跑。
+    單一執行緒同時也保證一次只跑一張圖，不會把顯存擠爆。
+    """
 
     def __init__(self, name, factory):
         self.name = name
         self.factory = factory
         self.model = None
         self.last_used = None
-        self.lock = threading.Lock()
+        self._executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix=name)
 
-    def _load_locked(self):
+    def _load(self):
         import paddle  # 重量級 import 延後到真正需要時才執行，服務啟動只要 1～2 秒
-        paddle.set_device("gpu")  # 每個執行緒都要明確指定裝置
+        paddle.set_device("gpu")
         if self.model is None:
             t0 = time.time()
             print(f"[{self.name}] 載入模型中...")
@@ -58,28 +71,33 @@ class LazyModel:
             print(f"[{self.name}] 模型載入完成，耗時 {time.time() - t0:.1f} 秒")
         self.last_used = time.time()
 
+    def _predict(self, img_path):
+        self._load()
+        result = list(self.model.predict(img_path))
+        self.last_used = time.time()
+        return result
+
+    def _unload_if_idle(self):
+        if self.model is None or self.last_used is None:
+            return
+        if (time.time() - self.last_used) / 60 < IDLE_UNLOAD_MINUTES:
+            return
+        print(f"[{self.name}] 閒置超過 {IDLE_UNLOAD_MINUTES} 分鐘，卸載模型釋放顯存")
+        self.model = None
+        import gc
+        gc.collect()
+        try:
+            import paddle
+            paddle.device.cuda.empty_cache()
+        except Exception:
+            pass
+
     def predict(self, img_path):
-        with self.lock:
-            self._load_locked()
-            result = list(self.model.predict(img_path))
-            self.last_used = time.time()
-            return result
+        # 交給專用執行緒處理，請求的執行緒在這裡等結果（排隊，一次一張）
+        return self._executor.submit(self._predict, img_path).result()
 
     def unload_if_idle(self):
-        with self.lock:
-            if self.model is None or self.last_used is None:
-                return
-            if (time.time() - self.last_used) / 60 < IDLE_UNLOAD_MINUTES:
-                return
-            print(f"[{self.name}] 閒置超過 {IDLE_UNLOAD_MINUTES} 分鐘，卸載模型釋放顯存")
-            self.model = None
-            import gc
-            gc.collect()
-            try:
-                import paddle
-                paddle.device.cuda.empty_cache()
-            except Exception:
-                pass
+        self._executor.submit(self._unload_if_idle).result()
 
 
 def _create_vl():
