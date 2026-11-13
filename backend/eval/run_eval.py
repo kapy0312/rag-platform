@@ -84,9 +84,14 @@ API_BASES = {
 API_PATHS = {"rag": "/api/query", "agent": "/api/agent/query",
              "agent-fixed": "/api/agent/query"}
 
-# 跟 claude_judge.py 一樣讀 backend/.env，跨機器時在 .env 設定 OLLAMA_URL 即可
+# 跟 main.py 一樣找 .env：先找 backend/.env，沒有再找專案根目錄的 .env，找到第一個就停
+# 跨機器（例如筆電連桌機）在 .env 設定 OLLAMA_URL 即可
 from dotenv import load_dotenv
-load_dotenv(Path(__file__).resolve().parent.parent / ".env")
+_BACKEND_DIR = Path(__file__).resolve().parent.parent
+for _env_path in (_BACKEND_DIR / ".env", _BACKEND_DIR.parent / ".env"):
+    if _env_path.exists():
+        load_dotenv(_env_path)
+        break
 OLLAMA_URL = os.getenv("OLLAMA_URL", "http://localhost:11434")
 
 # 這是專門用來當「裁判」的小模型，判斷 Faithfulness / Context Precision 這種是非題，
