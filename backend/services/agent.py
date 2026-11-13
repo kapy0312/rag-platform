@@ -293,9 +293,13 @@ async def run_agent(
             _mark_cache(messages)
             resp = await client.messages.create(
                 model=MODEL, max_tokens=MAX_TOKENS, system=AGENT_SYSTEM, tools=TOOLS,
+                # 第一輪：強制至少呼叫一個工具。只靠系統提示，Claude 偶爾還是會先反問「是哪本書」
                 # 查詢次數用完：保留工具定義（歷史訊息裡有 tool_use 需要它），但禁止再呼叫，逼它直接回答
-                tool_choice={"type": "none"} if force_answer else {
-                    "type": "auto"},
+                tool_choice=(
+                    {"type": "none"} if force_answer
+                    else {"type": "any"} if turn == 1
+                    else {"type": "auto"}
+                ),
                 messages=messages,
             )
             _add_usage(usage, resp.usage)
