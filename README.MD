@@ -2,8 +2,9 @@
 
 自建的 PDF 知識庫問答系統：混合檢索（向量 + BM25 + RRF + reranker）、Claude agentic RAG、MCP 連接器，本機與 AWS Serverless 共用同一套程式碼。每個答案都附檔名與頁碼。
 
-<!-- TODO：錄好 Demo 後放這裡，例如 ![Demo](docs/images/demo.gif) -->
+![Demo：上傳 PDF 後提問，答案附出處頁碼](docs/images/demo.gif)
 
+- **Demo 影片**：[YouTube 完整操作示範](https://www.youtube.com/watch?v=nUIZQTsouj4)（約 11 分鐘）
 - **雲端 Demo**：[dokd4w6bwden.cloudfront.net](https://dokd4w6bwden.cloudfront.net)（雲端版只開放 RAG 模式）
 - **架構互動圖**：[docs/architecture.html](docs/architecture.html)（下載後用瀏覽器開啟）
 
