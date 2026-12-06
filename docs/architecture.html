@@ -176,7 +176,7 @@ pre{margin:0;background:var(--code-bg);border-radius:8px;padding:14px 16px;overf
 <text class="tr" x="610.0" y="832" text-anchor="middle">FastAPI + LWA · 無 rerank</text>
 <rect class="box" x="740" y="900" width="170" height="60" rx="6"/>
 <text class="tn" x="825.0" y="926" text-anchor="middle">rag-platform-processor</text>
-<text class="tr" x="825.0" y="942" text-anchor="middle">切段 + 向量化</text>
+<text class="tr" x="825.0" y="942" text-anchor="middle">OCR + 切段 + 向量化</text>
 <rect class="scope" x="260" y="985" width="660" height="81" rx="8"/>
 <text class="st" x="272" y="1004">資料與密碼</text>
 <rect class="box" x="270" y="1008" width="200" height="48" rx="6"/>
@@ -200,7 +200,7 @@ pre{margin:0;background:var(--code-bg);border-radius:8px;padding:14px 16px;overf
 <text class="tr" x="1070.0" y="897" text-anchor="middle">雲端向量資料庫</text>
 <rect class="box" x="975" y="935" width="190" height="60" rx="6"/>
 <text class="tn" x="1070.0" y="961" text-anchor="middle">Gemini 2.5 Flash-Lite</text>
-<text class="tr" x="1070.0" y="977" text-anchor="middle">雲端寫答案 · LiteLLM</text>
+<text class="tr" x="1070.0" y="977" text-anchor="middle">寫答案 · 掃描頁 OCR</text>
 <path class="l-main" d="M210,224 H285" marker-end="url(#am)"/>
 <text class="lb lb-main" x="247" y="216" text-anchor="middle">① 發問</text>
 <path class="l-main" d="M512,235 V175 H540" marker-end="url(#am)"/>
@@ -346,7 +346,8 @@ pre{margin:0;background:var(--code-bg);border-radius:8px;padding:14px 16px;overf
       <ul>
         <li><b>入口層：</b>React 用 <code>VITE_ENABLE_AGENT</code> 控制要不要顯示 Agent 按鈕，上雲版關掉，避免陌生人花我的 Claude 額度。</li>
         <li><b>API 層：</b>FastAPI 用 SSE 串流，agent 的每一步（搜尋了什麼、讀了哪頁）都即時回報，網頁會顯示「查詢過程」。</li>
-        <li><b>檢索層：</b>800 字一段、前後重疊 150 字。中文 BM25 用兩字一組（bigram）切詞。雲端的 reranker 用 lazy import 跳過，Lambda 不用裝 PyTorch。</li>
+        <li><b>入庫層：</b>上傳的 PDF 逐頁檢查，讀不到文字、但頁面上有圖片的判定為掃描頁，轉成圖片做 OCR：本機交給 PaddleOCR-VL 服務，雲端交給 Gemini（每份最多 100 頁），拿回的文字放回原頁碼，後面的切段流程不變。</li>
+<li><b>檢索層：</b>800 字一段、前後重疊 150 字。中文 BM25 用兩字一組（bigram）切詞。雲端的 reranker 用 lazy import 跳過，Lambda 不用裝 PyTorch。</li>
         <li><b>Agent 層：</b>兩個工具：<code>search_documents</code> 和 <code>get_page</code>。<code>get_page</code> 只能讀搜尋看過的文件；到了上限會強制回答；用 <code>use_tools=false</code> 當對照組。</li>
         <li><b>MCP 層：</b><code>stateless_http=True</code> 讓每個請求都能獨立處理，適合 Lambda。要綁 <code>0.0.0.0</code>，否則 DNS rebinding 保護會回 421。</li>
         <li><b>AWS 層：</b>CloudFront 用路徑分流：<code>/api/*</code> 給 Lambda，其他給 S3。Function URL 要同時開 InvokeFunctionUrl 和 InvokeFunction 兩個權限，不然會 403。</li>
