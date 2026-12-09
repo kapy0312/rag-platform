@@ -17,9 +17,10 @@ export function useSSE() {
         abortRef.current = controller
 
         const url = mode === 'agent' ? '/api/agent/query' : '/api/query'
+        // RAG 模式開 rerank（評估結果的建議設定）；雲端沒有 reranker，後端會自動略過
         const body = mode === 'agent'
             ? { question, category_id: categoryId ?? null, use_tools: true }
-            : { question, category_id: categoryId ?? null, top_k: topK }
+            : { question, category_id: categoryId ?? null, top_k: topK, use_rerank: true }
 
         try {
             const resp = await fetch(url, {
