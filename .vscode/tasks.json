@@ -1,0 +1,63 @@
+{
+    // rag-platform 一鍵啟動：Ctrl+Shift+B（預設建置工作）
+    // 依序啟動 Qdrant → 後端 → 前端，後端、前端會在 VS Code 終端機並排顯示
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "rag: 啟動全部",
+            "dependsOrder": "sequence",
+            "dependsOn": ["rag: Qdrant", "rag: 後端", "rag: 前端"],
+            "group": { "kind": "build", "isDefault": true },
+            "problemMatcher": []
+        },
+        {
+            "label": "rag: Qdrant",
+            "type": "shell",
+            "command": "docker compose up -d",
+            "options": { "cwd": "${workspaceFolder}" },
+            "presentation": { "reveal": "silent", "close": true },
+            "problemMatcher": []
+        },
+        {
+            "label": "rag: 後端",
+            "type": "shell",
+            "command": "conda activate rag-platform; uvicorn main:app --host 127.0.0.1 --port 8000 --no-use-colors",
+            "options": { "cwd": "${workspaceFolder}/backend" },
+            "isBackground": true,
+            "presentation": { "group": "rag", "panel": "dedicated" },
+            // 看到 Application startup complete 才算啟動完成，接著才開前端
+            "problemMatcher": {
+                "pattern": { "regexp": "^__never_match__$" },
+                "background": {
+                    "activeOnStart": true,
+                    "beginsPattern": "Started server process|Waiting for application startup",
+                    "endsPattern": "Application startup complete"
+                }
+            }
+        },
+        {
+            "label": "rag: 前端",
+            "type": "shell",
+            // --host localhost：只綁本機，不印出區網、Tailscale IP
+            "command": "npx vite --host localhost",
+            "options": { "cwd": "${workspaceFolder}/frontend" },
+            "isBackground": true,
+            "presentation": { "group": "rag", "panel": "dedicated" },
+            "problemMatcher": {
+                "pattern": { "regexp": "^__never_match__$" },
+                "background": {
+                    "activeOnStart": true,
+                    "beginsPattern": "VITE",
+                    "endsPattern": "ready in"
+                }
+            }
+        },
+        {
+            "label": "rag: 環境檢查",
+            "type": "shell",
+            "command": "./start-demo.ps1 -CheckOnly",
+            "options": { "cwd": "${workspaceFolder}" },
+            "problemMatcher": []
+        }
+    ]
+}
