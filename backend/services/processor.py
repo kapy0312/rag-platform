@@ -1,4 +1,5 @@
 import fitz  # PyMuPDF
+import os
 import uuid
 import asyncio
 from typing import List
@@ -9,6 +10,10 @@ from services.ocr import needs_ocr, ocr_pages
 CHUNK_SIZE = 800
 CHUNK_OVERLAP = 150
 
+# 每份 PDF 最多幾頁。雲端預設 200（公開網站防止超大檔拖垮 Lambda），本機預設 0 = 不限制
+RAG_ENV = os.getenv("RAG_ENV", "local")
+MAX_PDF_PAGES = int(os.getenv("MAX_PDF_PAGES", "200" if RAG_ENV == "cloud" else "0"))
+
 
 def extract_text_by_page(pdf_path: str) -> List[dict]:
     """
@@ -17,6 +22,10 @@ def extract_text_by_page(pdf_path: str) -> List[dict]:
     舊版會直接略過沒文字的頁，混合型 PDF 的掃描頁因此悄悄消失；現在改成標記起來交給 OCR。
     """
     doc = fitz.open(pdf_path)
+    if MAX_PDF_PAGES > 0 and doc.page_count > MAX_PDF_PAGES:
+        total = doc.page_count
+        doc.close()
+        raise ValueError(f"PDF 共 {total} 頁，超過每份 {MAX_PDF_PAGES} 頁上限")
     pages = []
     for i, page in enumerate(doc):
         text = page.get_text("text").strip()

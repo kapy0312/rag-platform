@@ -1,4 +1,5 @@
 import { useState, useRef, useCallback } from 'react'
+import { readError } from '../api'
 
 // mode：
 //   'rag'   → /api/query：固定撈 5 段，本地 qwen3 逐字串流回答（原本的行為）
@@ -31,10 +32,9 @@ export function useSSE() {
             })
 
             if (!resp.ok) {
-                // 例如 agent 模式沒設定 API key 時後端回 503，把 detail 顯示給使用者
-                let detail = await resp.text()
-                try { detail = JSON.parse(detail).detail ?? detail } catch { /* 不是 JSON 就用原文 */ }
-                throw new Error(detail)
+                // 例如 agent 模式沒設定 API key 時後端回 503，把 detail 顯示給使用者；
+                // Lambda 被限流時 CloudFront 回的是 HTML，readError 會換成一句看得懂的話
+                throw new Error(await readError(resp))
             }
 
             const reader = resp.body.getReader()

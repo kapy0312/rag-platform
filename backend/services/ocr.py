@@ -30,12 +30,14 @@ OCR_MIN_CHARS = 30
 LOCAL_OCR_URL = os.getenv("OCR_URL")
 LOCAL_RENDER_ZOOM = 3       # 放大 3 倍，掃描頁的小字辨識率較好
 LOCAL_TIMEOUT_SEC = 300     # PaddleOCR-VL 第一次要載入模型，給寬一點
+LOCAL_MAX_SIDE_PX = 4000    # 轉出來的圖長邊上限（A4 放大 3 倍約 2526px，正常頁面碰不到）
 
 # 雲端：每份文件最多 OCR 幾頁（防止公開網站被大量上傳刷掉 Gemini 額度）
 CLOUD_OCR_MAX_PAGES = int(os.getenv("CLOUD_OCR_MAX_PAGES", "100"))
 # 同時送幾頁給 Gemini（Lambda 最多跑 15 分鐘，一頁一頁送 100 頁會太久）
 CLOUD_OCR_CONCURRENCY = int(os.getenv("CLOUD_OCR_CONCURRENCY", "6"))
 CLOUD_RENDER_ZOOM = 2       # 2 倍已足夠辨識，再大只會多花圖片 token
+CLOUD_MAX_SIDE_PX = 2000    # 轉出來的圖長邊上限（A4 放大 2 倍約 1684px，正常頁面碰不到）
 CLOUD_OCR_MODEL = "gemini/gemini-2.5-flash-lite"
 
 CLOUD_OCR_PROMPT = """這是一份文件的掃描頁圖片。請逐字轉錄頁面上的文字，只輸出轉錄結果。
@@ -60,11 +62,25 @@ def needs_ocr(page: "fitz.Page", text: str) -> bool:
     return len(text.strip()) < OCR_MIN_CHARS and len(page.get_images()) > 0
 
 
-def render_page_png(pdf_path: str, page_number: int, zoom: float) -> bytes:
-    """把第 page_number 頁（從 1 開始）轉成 PNG"""
+def capped_zoom(width_pt: float, height_pt: float, zoom: float, max_side_px: int) -> float:
+    """
+    算出實際要用的放大倍率：頁面長邊 × zoom 超過 max_side_px 就自動縮小倍率。
+    圖片記憶體 = 寬 × 高 × 3 bytes，頁面尺寸放大 10 倍記憶體就放大 100 倍，
+    沒上限的話一頁超大頁面就能把 Lambda 記憶體撐爆（例：24000×24000px ≈ 1.7GB）。
+    """
+    long_side = max(width_pt, height_pt)
+    if long_side <= 0:
+        return zoom
+    return min(zoom, max_side_px / long_side)
+
+
+def render_page_png(pdf_path: str, page_number: int, zoom: float, max_side_px: int) -> bytes:
+    """把第 page_number 頁（從 1 開始）轉成 PNG，長邊不超過 max_side_px"""
     doc = fitz.open(pdf_path)
     try:
-        pix = doc[page_number - 1].get_pixmap(matrix=fitz.Matrix(zoom, zoom))
+        page = doc[page_number - 1]
+        z = capped_zoom(page.rect.width, page.rect.height, zoom, max_side_px)
+        pix = page.get_pixmap(matrix=fitz.Matrix(z, z))
         return pix.tobytes("png")
     finally:
         doc.close()
@@ -102,7 +118,7 @@ async def _ocr_local(pdf_path: str, page_numbers: List[int]) -> Dict[int, str]:
     # 本機只有一張顯卡，OCR 服務一次也只處理一張圖，所以一頁一頁送
     async with httpx.AsyncClient(timeout=LOCAL_TIMEOUT_SEC) as client:
         for n in page_numbers:
-            png = render_page_png(pdf_path, n, LOCAL_RENDER_ZOOM)
+            png = render_page_png(pdf_path, n, LOCAL_RENDER_ZOOM, LOCAL_MAX_SIDE_PX)
             try:
                 resp = await client.post(
                     url, files={"image": (f"page_{n}.png", png, "image/png")}
@@ -144,7 +160,7 @@ async def _ocr_cloud(pdf_path: str, page_numbers: List[int]) -> Dict[int, str]:
 
     async def one_page(n: int) -> tuple:
         async with semaphore:
-            png = render_page_png(pdf_path, n, CLOUD_RENDER_ZOOM)
+            png = render_page_png(pdf_path, n, CLOUD_RENDER_ZOOM, CLOUD_MAX_SIDE_PX)
             b64 = base64.b64encode(png).decode("ascii")
             try:
                 resp = await litellm.acompletion(

@@ -5,7 +5,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from contextlib import asynccontextmanager
 from services.vector_store import ensure_collection
-from routers import categories, documents, query, search, agent
+from routers import categories, documents, query, search, agent, admin
 # database.py 不用在這裡另外呼叫初始化——本機路徑在模組載入時就自動建表，
 # 雲端路徑假設 DynamoDB 三張表已經用 AWS CLI 建好，兩種情況這裡都不用管
 
@@ -36,6 +36,7 @@ app.include_router(documents.router)   # 掛上 /api/documents 開頭的路由
 app.include_router(query.router)       # 掛上 /api/query 開頭的路由
 app.include_router(search.router)      # 掛上 /api/search（只檢索不生成，給 MCP / agent 用）
 app.include_router(agent.router)       # 掛上 /api/agent/query（Phase B：Claude 自己決定怎麼查資料）
+app.include_router(admin.router)       # 掛上 /api/admin（管理員模式：查詢是否需要 token、驗證 token）
 # 三支 router 的 prefix 互不重疊，掛載順序不影響行為，
 # FastAPI 是照 URL 路徑比對分派請求，不是照註冊順序
 

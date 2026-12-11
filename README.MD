@@ -154,8 +154,10 @@ npm run dev        # http://localhost:5173
 | `OLLAMA_URL` | Ollama 位址，例如 `http://localhost:11434` |
 | `OCR_URL` | 本機 OCR 服務位址，例如 `http://localhost:3010`；沒設定時遇到掃描頁會報錯並列出頁碼。服務的安裝與啟動見 [ocr_service/README.md](ocr_service/README.md) |
 | `ANTHROPIC_API_KEY` | Agent 模式與 Claude 裁判使用；沒設定時 Agent API 回 503，其他功能不受影響 |
+| `ADMIN_TOKEN` | 選填。設定後新增／刪除類別、上傳／刪除文件都要在網頁輸入這組 token（後端檢查 `X-Admin-Token` 標頭）；沒設定時本機不檢查，行為跟以前一樣 |
+| `MAX_UPLOAD_MB` / `MAX_PDF_PAGES` | 選填。單檔大小與頁數上限；本機預設不限制，雲端預設 5MB、200 頁 |
 
-雲端模式的金鑰（`GEMINI_API_KEY`、`DEEPINFRA_API_KEY`、`QDRANT_URL`、`QDRANT_API_KEY`）從 Secrets Manager 讀取。部署步驟見 [docs/phaseD-complete-log.md](docs/phaseD-complete-log.md)；Lambda 環境變數與 IAM policy 範例在 `backend/*.example.json`（把 `<ACCOUNT_ID>` 換成自己的帳號）。
+雲端模式的金鑰（`GEMINI_API_KEY`、`DEEPINFRA_API_KEY`、`QDRANT_URL`、`QDRANT_API_KEY`）從 Secrets Manager 讀取。API Lambda 的 secret 還要有 `ADMIN_TOKEN`：雲端一律要求管理員 token，讀不到時寫入類 API 全部回 503（不會因為漏設定而變成任何人都能寫入）；查詢、問答與 MCP 不受影響。部署步驟見 [docs/phaseD-complete-log.md](docs/phaseD-complete-log.md)；Lambda 環境變數與 IAM policy 範例在 `backend/*.example.json`（把 `<ACCOUNT_ID>` 換成自己的帳號）。
 
 ### 評估
 

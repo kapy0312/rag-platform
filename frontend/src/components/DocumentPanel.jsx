@@ -13,8 +13,9 @@ const STATUS_STYLE = {
   error: { label: "錯誤", color: "#ef4444" },
 };
 
-export default function DocumentPanel({ category, onDocumentsChange }) {
+export default function DocumentPanel({ category, isAdmin, onDocumentsChange }) {
   const [docs, setDocs] = useState([]);
+  const [loadError, setLoadError] = useState(null);
   const [dragging, setDragging] = useState(false);
   const [uploading, setUploading] = useState(false);
   const fileRef = useRef();
@@ -22,16 +23,23 @@ export default function DocumentPanel({ category, onDocumentsChange }) {
 
   const loadDocs = useCallback(async () => {
     if (!category) return;
-    const data = await getDocuments(category.id);
-    setDocs(data);
-    onDocumentsChange?.(data);
-    data
-      .filter((d) => d.status === "pending" || d.status === "processing")
-      .forEach(startPolling);
+    try {
+      const data = await getDocuments(category.id);
+      setDocs(data);
+      setLoadError(null);
+      onDocumentsChange?.(data);
+      data
+        .filter((d) => d.status === "pending" || d.status === "processing")
+        .forEach(startPolling);
+    } catch (err) {
+      // 舊版沒接錯誤：API 連不上時清單一片空白，看起來像「沒有文件」
+      setLoadError(err.message);
+    }
   }, [category]);
 
   useEffect(() => {
     setDocs([]);
+    setLoadError(null);
     Object.values(pollingRef.current).forEach(clearInterval);
     pollingRef.current = {};
     loadDocs();
@@ -55,7 +63,7 @@ export default function DocumentPanel({ category, onDocumentsChange }) {
   }
 
   async function handleUpload(file) {
-    if (!file || !file.name.endsWith(".pdf")) return alert("只接受 PDF");
+    if (!file || !file.name.toLowerCase().endsWith(".pdf")) return alert("只接受 PDF");
     setUploading(true);
     try {
       const doc = await uploadDocument(file, category.id);
@@ -100,46 +108,62 @@ export default function DocumentPanel({ category, onDocumentsChange }) {
       }}
     >
       <div className="p-4 border-b border-slate-800">
-        <div className="flex items-center gap-2 mb-3">
+        <div className={`flex items-center gap-2 ${isAdmin ? "mb-3" : ""}`}>
           <span
             className="w-2.5 h-2.5 rounded-full"
             style={{ background: category.color }}
           />
           <h2 className="text-sm font-semibold truncate">{category.name}</h2>
         </div>
-        <div
-          onDragOver={(e) => {
-            e.preventDefault();
-            setDragging(true);
-          }}
-          onDragLeave={() => setDragging(false)}
-          onDrop={(e) => {
-            e.preventDefault();
-            setDragging(false);
-            handleUpload(e.dataTransfer.files[0]);
-          }}
-          onClick={() => fileRef.current.click()}
-          className={`border-2 border-dashed rounded-lg p-4 text-center cursor-pointer transition-colors ${
-            dragging
-              ? "border-cyan-400 bg-cyan-500/10"
-              : "border-slate-700 hover:border-slate-500"
-          }`}
-        >
-          <p className="text-xs text-slate-400">
-            {uploading ? "上傳中..." : "拖曳或點擊上傳 PDF"}
-          </p>
-          <input
-            ref={fileRef}
-            type="file"
-            accept=".pdf"
-            className="hidden"
-            onChange={(e) => handleUpload(e.target.files[0])}
-          />
-        </div>
+        {isAdmin && (
+          <div
+            onDragOver={(e) => {
+              e.preventDefault();
+              setDragging(true);
+            }}
+            onDragLeave={() => setDragging(false)}
+            onDrop={(e) => {
+              e.preventDefault();
+              setDragging(false);
+              handleUpload(e.dataTransfer.files[0]);
+            }}
+            onClick={() => fileRef.current.click()}
+            className={`border-2 border-dashed rounded-lg p-4 text-center cursor-pointer transition-colors ${
+              dragging
+                ? "border-cyan-400 bg-cyan-500/10"
+                : "border-slate-700 hover:border-slate-500"
+            }`}
+          >
+            <p className="text-xs text-slate-400">
+              {uploading ? "上傳中..." : "拖曳或點擊上傳 PDF"}
+            </p>
+            <input
+              ref={fileRef}
+              type="file"
+              accept=".pdf"
+              className="hidden"
+              onChange={(e) => {
+                handleUpload(e.target.files[0]);
+                e.target.value = ""; // 清掉選取，同一個檔案刪掉後才能再選一次
+              }}
+            />
+          </div>
+        )}
       </div>
 
       <div className="flex-1 overflow-y-auto py-2 space-y-1 px-2">
-        {docs.length === 0 && (
+        {loadError && (
+          <div className="text-center text-xs mt-8 space-y-2">
+            <p className="text-red-400">⚠ 文件載入失敗：{loadError}</p>
+            <button
+              onClick={loadDocs}
+              className="px-2 py-0.5 rounded border border-red-400/60 text-red-300 hover:bg-red-500/10"
+            >
+              重試
+            </button>
+          </div>
+        )}
+        {!loadError && docs.length === 0 && (
           <p className="text-center text-slate-600 text-xs mt-8">尚無文件</p>
         )}
         {docs.map((doc) => {
@@ -172,12 +196,14 @@ export default function DocumentPanel({ category, onDocumentsChange }) {
                   )}
                 </div>
               </div>
-              <button
-                onClick={() => handleDelete(doc.id)}
-                className="opacity-0 group-hover:opacity-100 text-slate-600 hover:text-red-400 text-xs flex-shrink-0 transition-opacity"
-              >
-                ✕
-              </button>
+              {isAdmin && (
+                <button
+                  onClick={() => handleDelete(doc.id)}
+                  className="opacity-0 group-hover:opacity-100 text-slate-600 hover:text-red-400 text-xs flex-shrink-0 transition-opacity"
+                >
+                  ✕
+                </button>
+              )}
             </div>
           );
         })}
